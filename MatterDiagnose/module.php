@@ -875,10 +875,8 @@ class MatterDiagnose extends IPSModuleStrict
         // Border Router stellvertretend annonciert.
         $threadNetworks  = ThreadNetwork::assess($survey['borderRouters']);
         $trustedPrefixes = MatterDiscovery::proxiedPrefixes($allDevices, $survey['borderRouters'], $identities);
-        foreach ($threadNetworks['networks'] as $network) {
-            array_push($trustedPrefixes, ...$network['omrPrefixes']);
-        }
-        $trustedPrefixes = array_values(array_unique($trustedPrefixes));
+        $omrPrefixes     = array_merge(...array_column($threadNetworks['networks'], 'omrPrefixes'));
+        $trustedPrefixes = array_values(array_unique([...$trustedPrefixes, ...$omrPrefixes]));
         $this->debug('Belegte Thread-Präfixe', $trustedPrefixes);
         $prefixes        = DiagnosisEngine::threadPrefixes($deviceAddresses, $ownIpv6, $trustedPrefixes);
         $gateways = MatterDiscovery::prefixGateways($prefixes, $allDevices, $survey['borderRouters']);
@@ -886,12 +884,12 @@ class MatterDiagnose extends IPSModuleStrict
         $threadPrefixes = [];
         foreach ($gateways as $prefix => $info) {
             $routeExists = $routesKnown === null ? null : RouteTable::hasRouteFor($routes, $prefix);
-            // Bietet der Border Router den Bereich gar nicht an, entfallen Ping und Befund:
+            // Bietet kein ansagender Border Router den Bereich an, entfallen Ping und Befund:
             // Bei reblade gingen 6 s in den Ping an die veraltete Adresse einer Steckdose,
             // und für das eigentliche Thread-Netz blieb keine Zeit (t/144417/84).
-            $unoffered   = $routesKnown !== null && RouteTable::notOffered($routes, $prefix, $info['gateway']);
+            $unoffered   = $routesKnown !== null && RouteTable::notOfferedByAny($routes, $prefix, $info['announcers'], $omrPrefixes);
             if ($unoffered) {
-                $this->debug('Präfix ' . $prefix, sprintf('von %s nicht angeboten (gelernte Routen über ihn führen nur in andere Bereiche): kein Ping, kein Befund', (string)$info['gateway']));
+                $this->debug('Präfix ' . $prefix, sprintf('von %s nicht angeboten (gelernte Routen darüber führen nur in andere Bereiche): kein Ping, kein Befund', implode(', ', $info['announcers'])));
             }
 
             // Kandidaten fürs Anpingen: Netzgeräte zuerst, Schlafende zuletzt — und

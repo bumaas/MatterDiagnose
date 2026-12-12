@@ -300,6 +300,11 @@ in Bericht, Änderungen oder Befunde gelangen.
   in der `php.ini` gesperrt ist, sagt der Bericht das in einem Hinweis und
   urteilt nicht über den Weg ins Thread-Netz; die Suche nach Border Routern und
   Geräten und der Abgleich mit Symcon laufen trotzdem.
+- Sagt ein Border Router ein Gerät mit einer Adresse aus einem Bereich an, den er
+  selbst nicht anbietet, prüft und meldet das Modul diesen Bereich nicht: Eine
+  Route dorthin würde nichts bewirken. Es erkennt das daran, dass der Rechner von
+  diesem Border Router Routen in andere Bereiche gelernt hat. Im Debug-Fenster
+  steht der Bereich mit dem Grund.
 - Woher hat der Rechner die Route? Unter Windows meldet das Modul, ob sie
   **automatisch gelernt** wird (dann ist nichts zu tun) oder nur von Hand gesetzt
   und nach dem nächsten Neustart weg wäre, samt Befehl, der sie dauerhaft macht.

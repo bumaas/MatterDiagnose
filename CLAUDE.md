@@ -92,7 +92,7 @@ library.json, PHP-Syntax, JSON-Gültigkeit, Tests, `check_locale.php`, Stil und 
 einem Durchgang. Beim Entwickeln einzeln:
 
 ```bash
-C:/php/php tests/run_tests.php           # alle Unit-Tests, je Datei ein Prozess (Stand 12.12.2026: 2324 Prüfungen)
+C:/php/php tests/run_tests.php           # alle Unit-Tests, je Datei ein Prozess (Stand 12.12.2026: 2344 Prüfungen)
 C:/php/php tests/DiagnosisEngineTest.php # eine Testdatei allein — so ruft die CI jede auf
 C:/php/php tests/check_locale.php        # Übersetzungs-Vollständigkeit
 C:/php/php tests/check_presentations.php # Darstellungsparameter
@@ -454,6 +454,17 @@ Loerdys Dump (66 KB) hat in einem Durchgang zwei Fehldiagnosen aufgedeckt.
   griffe auch unter Windows, dafür fehlt ein Mitschnitt mit den TXT-Bytes. Test
   `UnofferedPrefixTest`, Fixture `debug/reblade_2026-12-05.txt` (mit `MeshcopDebugTest` vor
   dem Fix 16 rote Prüfungen, danach 54 grün).
+  **Build 110 nach dem Code-Review vom 12.12.2026:** Build 108 urteilte über das Gateway
+  für den Routenbefehl, und das ist bei unbekannter Quelle nur der erste Border Router der
+  Liste. Bei Boui sagt der SLZB Geräte an, bekannt ist nur der HomePod; mit einer gelernten
+  Route über ihn in ein anderes Netz wäre ein unerreichbares Thread-Netz aus dem Bericht
+  gefallen (Mitschnitt echt, Routentabelle angenommen). `prefixGateways` nennt jetzt unter
+  `announcers` jede ansagende Quelle, und `RouteTable::notOfferedByAny` urteilt nur, wenn
+  alle bekannt sind und keine den Bereich anbietet. Die erste Quelle allein genügt nicht,
+  dann hinge das Ergebnis an der Reihenfolge der Ansagen. Ein Bereich, den irgendein Border
+  Router als `omr` nennt, gilt immer als angeboten. Offen: Fällt ein Gerät wie reblades
+  Steckdose wirklich aus, während der Hub es weiter ansagt, meldet es kein Befund (es gilt
+  als sichtbar). Vor dem Fix 10 rote Prüfungen, danach 55 grün.
 - **Zwei Border Router, eine Route mit zwei Next Hops** (build 88, Alexandro PN
   t/144583/17): Sagen Apple TV und Aqara Hub M3 dasselbe Präfix an, schreibt `ip -6 route`
   die Route als Multipath. Die Kopfzeile hat kein `dev`, Gateway und Schnittstelle stehen in

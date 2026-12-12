@@ -294,6 +294,11 @@ they reach the report, the changes or the findings.
   blocked in `php.ini`, the report says so in a note and makes no statement
   about the path into the Thread network; the search for border routers and
   devices and the comparison with Symcon still run.
+- If a border router announces a device with an address from a range it does not
+  offer itself, the module neither tests nor reports that range: a route to it
+  would have no effect. It recognises this by the host having learned routes to
+  other ranges from that border router. The debug window shows the range and the
+  reason.
 - Where does the host get its route? On Windows the module reports whether it
   is **learned automatically** (nothing to do then) or only set by hand and
   gone after the next restart, including the command that makes it permanent.

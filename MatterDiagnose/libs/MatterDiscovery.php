@@ -725,60 +725,70 @@ class MatterDiscovery
     /**
      * Ordnet jedem Thread-Präfix den passenden Border Router als Gateway zu:
      * bevorzugt den, dessen Advertising-Proxy das Gerät annonciert hat
-     * (gleiche Quell-IP), als Gateway dessen Link-Local-Adresse.
+     * (gleiche Quell-IP), als Gateway dessen Link-Local-Adresse. Ist die Quelle kein
+     * bekannter Border Router, steht dort ersatzweise der erste mit Adresse: gut genug
+     * für den Befehl im Befund, aber kein Beleg, dass er für den Bereich zuständig ist.
+     *
+     * `announcers` nennt deshalb das Gateway jeder Quelle, die ein Gerät aus dem Bereich
+     * ansagt, und null für eine unbekannte (build 110).
      *
      * @param array<string, string> $prefixes Präfix => Beispiel-Adresse (aus DiagnosisEngine::threadPrefixes)
      * @param array<int, array{instance: string, host: string, addresses: array<int, string>, source: string}> $devices
      * @param array<int, array{name: string, host: string, addresses: array<int, string>, source: string}> $borderRouters
-     * @return array<string, array{testAddress: string, gateway: string|null}>
+     * @return array<string, array{testAddress: string, gateway: string|null, announcers: array<int, string|null>}>
      */
     public static function prefixGateways(array $prefixes, array $devices, array $borderRouters): array
     {
+        $bySource = [];
+        $fallback = null;
+        foreach ($borderRouters as $br) {
+            $gateway                  = self::gatewayAddress($br['addresses']);
+            $bySource[$br['source']] ??= $gateway;
+            $fallback                ??= $gateway;
+        }
+
         $result = [];
         foreach ($prefixes as $prefix => $exampleAddress) {
-            $source = null;
+            $sources = [];
             foreach ($devices as $device) {
                 foreach ($device['addresses'] as $address) {
                     if (DiagnosisEngine::prefix64($address) === $prefix) {
-                        $source = $device['source'];
-                        break 2;
-                    }
-                }
-            }
-
-            $gateway  = null;
-            $fallback = null;
-            foreach ($borderRouters as $br) {
-                $linkLocal = null;
-                foreach ($br['addresses'] as $address) {
-                    if (stripos($address, 'fe80:') === 0) {
-                        $linkLocal = $address;
+                        $sources[$device['source']] = true;
                         break;
                     }
                 }
-                // Ohne Link-Local die erste IPv6-Adresse, nie eine IPv4 — ein Apple TV
-                // nennt mitunter nur diese, und ein IPv6-Routenbefehl darüber ist ungültig.
-                // Ohne IPv6 bleibt es beim Platzhalter im Befehl.
-                $candidate = $linkLocal;
-                foreach ($candidate === null ? $br['addresses'] : [] as $address) {
-                    if (str_contains($address, ':')) {
-                        $candidate = $address;
-                        break;
-                    }
-                }
-                if ($source !== null && $br['source'] === $source) {
-                    $gateway = $candidate;
-                    break;
-                }
-                $fallback ??= $candidate;
             }
+            $announcers = array_map(static fn(int|string $source): ?string => $bySource[$source] ?? null, array_keys($sources));
 
             $result[$prefix] = [
                 'testAddress' => $exampleAddress,
-                'gateway'     => $gateway ?? $fallback,
+                'gateway'     => $announcers[0] ?? $fallback,
+                'announcers'  => $announcers,
             ];
         }
 
         return $result;
+    }
+
+    /**
+     * Die Adresse, über die ein Border Router als Gateway taugt: seine Link-Local, sonst die
+     * erste IPv6-Adresse, nie eine IPv4. Ein Apple TV nennt mitunter nur diese, und ein
+     * IPv6-Routenbefehl darüber ist ungültig; dann bleibt es beim Platzhalter im Befehl.
+     *
+     * @param array<int, string> $addresses
+     */
+    private static function gatewayAddress(array $addresses): ?string
+    {
+        $ipv6 = null;
+        foreach ($addresses as $address) {
+            if (stripos($address, 'fe80:') === 0) {
+                return $address;
+            }
+            if ($ipv6 === null && str_contains($address, ':')) {
+                $ipv6 = $address;
+            }
+        }
+
+        return $ipv6;
     }
 }

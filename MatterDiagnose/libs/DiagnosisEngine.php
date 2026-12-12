@@ -366,12 +366,13 @@ class DiagnosisEngine
         // Präfixe ab. Die Aussage steht einmal im Eingang, nicht noch einmal je Präfix
         // als pingReason (Code-Review 07.10.2026: zwei Signale für dieselbe Tatsache).
         foreach ($systemCommands === null ? $input['threadPrefixes'] : [] as $prefix => $info) {
-            // Ein Bereich, den der Border Router gar nicht anbietet (RouteTable::notOffered),
+            // Ein Bereich, den kein ansagender Border Router anbietet (RouteTable::notOfferedByAny),
             // ist kein unerreichbares Thread-Netz: Bei reblade hing er an der veralteten
             // Ansage einer einzigen Steckdose, die sich aus Symcon schalten ließ, und der
             // Routenbefehl hätte zu nichts geführt (t/144417/82–86). Dazu gibt es keine
-            // belegte Abhilfe, also keinen Befund; ein Gerät, das wirklich ausfällt, melden
-            // die own_devices_*-Befunde.
+            // belegte Abhilfe, also keinen Befund. Fällt so ein Gerät wirklich aus, während
+            // der Border Router es weiter ansagt, meldet es derzeit auch kein own_devices_*:
+            // Dort gilt es als sichtbar (Review vom 12.12.2026, offen).
             if (($info['unoffered'] ?? false) === true) {
                 continue;
             }

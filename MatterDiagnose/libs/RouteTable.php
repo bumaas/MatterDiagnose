@@ -563,6 +563,33 @@ class RouteTable
         return false;
     }
 
+    /**
+     * Bietet keiner der Border Router, die Geräte aus dem Bereich ansagen, ihn an?
+     *
+     * Geurteilt wird nur über die ansagenden Router (build 110, Review vom 12.12.2026). Ist
+     * eine Quelle unbekannt (Bouis SLZB verschweigt seine _meshcop-Ansage), kann der Bereich
+     * ihr Thread-Netz sein; was ein anderer Border Router anbietet, sagt darüber nichts.
+     * Nennt irgendein Border Router den Bereich selbst als sein Thread-Präfix (`omr`), ist er
+     * angeboten, auch wenn die Route dorthin noch fehlt.
+     *
+     * @param array<int, array{prefix: string, length: int, gateway?: ?string, learned?: bool}> $routes
+     * @param array<int, string|null> $announcers Gateways aus MatterDiscovery::prefixGateways, null = unbekannt
+     * @param array<int, string> $omrPrefixes
+     */
+    public static function notOfferedByAny(array $routes, string $prefix64, array $announcers, array $omrPrefixes): bool
+    {
+        if ($announcers === [] || in_array(self::prefix64($prefix64), array_map(self::prefix64(...), $omrPrefixes), true)) {
+            return false;
+        }
+        foreach ($announcers as $gateway) {
+            if (!self::notOffered($routes, $prefix64, $gateway)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /** @param array{prefix: string, length: int, gateway: ?string, interface: string} $route */
     private static function routeKey(array $route): string
     {
