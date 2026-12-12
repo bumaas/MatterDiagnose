@@ -1,0 +1,804 @@
+{
+ "quelle": "Matter Konfigurator samt Objektnamen der Instanzen (IPS_GetName), nuc und Testbox, 12.12.2026",
+ "nuc": {
+  "version": "10.0",
+  "form": {
+   "actions": [
+    {
+     "type": "Configurator",
+     "name": "Configurator",
+     "values": [
+      {
+       "Id": "6",
+       "Name": "MYGGBETT door/window sensor",
+       "ProductName": "MYGGBETT door/window sensor",
+       "Subscription": "OK (ICD)",
+       "VendorName": "IKEA of Sweden",
+       "create": {
+        "configuration": {
+         "EndpointId": 0,
+         "NodeId": 6
+        },
+        "moduleID": "{72390BA3-67DD-40E1-B907-ECC7889DB620}",
+        "name": "MYGGBETT door/window sensor"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "6",
+       "instanceID": 23721
+      },
+      {
+       "Id": "6.1",
+       "Name": "Kontakt Sensor",
+       "expanded": true,
+       "id": "6_1",
+       "instanceID": 0,
+       "parent": "6"
+      },
+      {
+       "Id": "7",
+       "Name": "Shelly Plug S Gen3",
+       "ProductName": "Shelly Plug S Gen3",
+       "Subscription": "OK!",
+       "VendorName": "Shelly",
+       "create": {
+        "configuration": {
+         "EndpointId": 0,
+         "NodeId": 7
+        },
+        "moduleID": "{72390BA3-67DD-40E1-B907-ECC7889DB620}",
+        "name": "Shelly Plug S Gen3"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "7",
+       "instanceID": 30402
+      },
+      {
+       "Id": "7.1",
+       "Name": "Ein/Aus Steckdose",
+       "expanded": true,
+       "id": "7_1",
+       "instanceID": 0,
+       "parent": "7"
+      },
+      {
+       "Id": "9",
+       "Name": "KLIPPBOK water leak sensor",
+       "ProductName": "KLIPPBOK water leak sensor",
+       "Subscription": "OK (ICD)",
+       "VendorName": "IKEA of Sweden",
+       "create": {
+        "configuration": {
+         "EndpointId": 0,
+         "NodeId": 9
+        },
+        "moduleID": "{72390BA3-67DD-40E1-B907-ECC7889DB620}",
+        "name": "KLIPPBOK water leak sensor"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "9",
+       "instanceID": 52507
+      },
+      {
+       "Id": "9.1",
+       "Name": "Wasserleck Sensor",
+       "expanded": true,
+       "id": "9_1",
+       "instanceID": 0,
+       "parent": "9"
+      },
+      {
+       "Id": "10",
+       "Name": "Shelly Dimmer Gen4",
+       "ProductName": "Shelly Dimmer Gen4",
+       "Subscription": "OK!",
+       "VendorName": "Shelly",
+       "create": {
+        "configuration": {
+         "EndpointId": 0,
+         "NodeId": 10
+        },
+        "moduleID": "{72390BA3-67DD-40E1-B907-ECC7889DB620}",
+        "name": "Shelly Dimmer Gen4"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "10",
+       "instanceID": 20390
+      },
+      {
+       "Id": "10.1",
+       "Name": "Dimmbares Licht, Elektrischer Sensor",
+       "expanded": true,
+       "id": "10_1",
+       "instanceID": 0,
+       "parent": "10"
+      },
+      {
+       "Id": "12",
+       "Name": "DIRIGERA",
+       "ProductName": "DIRIGERA",
+       "Subscription": "Unbekannt",
+       "VendorName": "IKEA of Sweden",
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "12"
+      },
+      {
+       "Id": "12.13",
+       "Name": "Warmwasserpumpe",
+       "create": {
+        "configuration": {
+         "EndpointId": 13,
+         "NodeId": 12
+        },
+        "location": [
+         "DIRIGERA"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Warmwasserpumpe"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "12_13",
+       "instanceID": 0,
+       "parent": "12"
+      },
+      {
+       "Id": "12.10",
+       "Name": "Bewegungsmelder Gast",
+       "create": {
+        "configuration": {
+         "EndpointId": 10,
+         "NodeId": 12
+        },
+        "location": [
+         "DIRIGERA"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Bewegungsmelder Gast"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "12_10",
+       "instanceID": 0,
+       "parent": "12"
+      },
+      {
+       "Id": "12.12",
+       "Name": "Hue Aurelle",
+       "create": {
+        "configuration": {
+         "EndpointId": 12,
+         "NodeId": 12
+        },
+        "location": [
+         "DIRIGERA"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Hue Aurelle"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "12_12",
+       "instanceID": 0,
+       "parent": "12"
+      },
+      {
+       "Id": "13",
+       "Name": "ALPSTUGA air quality monitor",
+       "ProductName": "ALPSTUGA air quality monitor",
+       "Subscription": "OK!",
+       "VendorName": "IKEA of Sweden",
+       "create": {
+        "configuration": {
+         "EndpointId": 0,
+         "NodeId": 13
+        },
+        "moduleID": "{72390BA3-67DD-40E1-B907-ECC7889DB620}",
+        "name": "ALPSTUGA air quality monitor"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "13",
+       "instanceID": 54334
+      },
+      {
+       "Id": "13.1",
+       "Name": "Luftqualitätssensor",
+       "expanded": true,
+       "id": "13_1",
+       "instanceID": 0,
+       "parent": "13"
+      },
+      {
+       "Id": "14",
+       "Name": "MYGGBETT door/window sensor",
+       "ProductName": "MYGGBETT door/window sensor",
+       "Subscription": "OK (ICD)",
+       "VendorName": "IKEA of Sweden",
+       "create": {
+        "configuration": {
+         "EndpointId": 0,
+         "NodeId": 14
+        },
+        "moduleID": "{72390BA3-67DD-40E1-B907-ECC7889DB620}",
+        "name": "MYGGBETT door/window sensor"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "14",
+       "instanceID": 39639
+      },
+      {
+       "Id": "14.1",
+       "Name": "Kontakt Sensor",
+       "expanded": true,
+       "id": "14_1",
+       "instanceID": 0,
+       "parent": "14"
+      },
+      {
+       "Id": "15",
+       "Name": "Presence Multi-Sensor FP300",
+       "ProductName": "Presence Multi-Sensor FP300",
+       "Subscription": "OK (ICD)",
+       "VendorName": "Aqara",
+       "create": {
+        "configuration": {
+         "EndpointId": 0,
+         "NodeId": 15
+        },
+        "moduleID": "{72390BA3-67DD-40E1-B907-ECC7889DB620}",
+        "name": "Presence Multi-Sensor FP300"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "15",
+       "instanceID": 40734
+      },
+      {
+       "Id": "15.1",
+       "Name": "Anwesenheitssensor",
+       "expanded": true,
+       "id": "15_1",
+       "instanceID": 0,
+       "parent": "15"
+      },
+      {
+       "Id": "15.2",
+       "Name": "Lichtsensor",
+       "expanded": true,
+       "id": "15_2",
+       "instanceID": 0,
+       "parent": "15"
+      },
+      {
+       "Id": "15.3",
+       "Name": "Temperatursensor",
+       "expanded": true,
+       "id": "15_3",
+       "instanceID": 0,
+       "parent": "15"
+      },
+      {
+       "Id": "15.4",
+       "Name": "Luftfeuchtigkeitssensor",
+       "expanded": true,
+       "id": "15_4",
+       "instanceID": 0,
+       "parent": "15"
+      },
+      {
+       "Id": "15.5",
+       "Name": "Stromquelle",
+       "expanded": true,
+       "id": "15_5",
+       "instanceID": 0,
+       "parent": "15"
+      },
+      {
+       "Id": "29",
+       "Name": "BILRESA dual button",
+       "ProductName": "BILRESA dual button",
+       "Subscription": "OK (ICD)",
+       "VendorName": "IKEA of Sweden",
+       "create": {
+        "configuration": {
+         "EndpointId": 0,
+         "NodeId": 29
+        },
+        "moduleID": "{72390BA3-67DD-40E1-B907-ECC7889DB620}",
+        "name": "BILRESA dual button"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "29",
+       "instanceID": 46298
+      },
+      {
+       "Id": "29.1",
+       "Name": "Schlafen.Taster.Burkhard Taste 1",
+       "create": {
+        "configuration": {
+         "EndpointId": 1,
+         "NodeId": 29
+        },
+        "location": [
+         "BILRESA dual button"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Schlafen.Taster.Burkhard Taste 1"
+       },
+       "expanded": true,
+       "id": "29_1",
+       "instanceID": 29743,
+       "parent": "29"
+      },
+      {
+       "Id": "29.2",
+       "Name": "Schlafen.Taster.Burkhard Taste 2",
+       "create": {
+        "configuration": {
+         "EndpointId": 2,
+         "NodeId": 29
+        },
+        "location": [
+         "BILRESA dual button"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Schlafen.Taster.Burkhard Taste 2"
+       },
+       "expanded": true,
+       "id": "29_2",
+       "instanceID": 33088,
+       "parent": "29"
+      },
+      {
+       "Id": "11",
+       "Name": "GRILLPLATS Plug",
+       "ProductName": "GRILLPLATS Plug",
+       "Subscription": "Nicht gefunden",
+       "VendorName": "IKEA of Sweden",
+       "expanded": true,
+       "id": "11"
+      },
+      {
+       "Name": "Hardware\\Matter\\Reserve.Energie.Steckdose GRILLPLATS (#11) (11)",
+       "id": "11_0",
+       "instanceID": 28603,
+       "parent": "11"
+      }
+     ]
+    }
+   ]
+  },
+  "namen": {
+   "23721": "Küche.Verschluss.Fenster links (klein) [Matter]",
+   "30402": "Dachboden.Energie.Velux Gateway (#10)",
+   "52507": "KLIPPBOK water leak sensor",
+   "20390": "Gast.Licht.Decke",
+   "54334": "ALPSTUGA air quality monitor",
+   "39639": "Gäste WC.Verschluss.Fenster",
+   "40734": "Küche.Bewegungsmelder FP300 [Matter]",
+   "46298": "Schlafen.Taster.Burkhard",
+   "29743": "Schlafen.Taster.Burkhard Taste 1",
+   "33088": "Schlafen.Taster.Burkhard Taste 2",
+   "28603": "Reserve.Energie.Steckdose GRILLPLATS (#11)"
+  }
+ },
+ "testbox": {
+  "version": "10.0",
+  "form": {
+   "actions": [
+    {
+     "type": "Configurator",
+     "name": "Configurator",
+     "values": [
+      {
+       "Id": "3",
+       "Name": "DIRIGERA",
+       "ProductName": "DIRIGERA",
+       "Subscription": "OK!",
+       "VendorName": "IKEA of Sweden",
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "3"
+      },
+      {
+       "Id": "3.13",
+       "Name": "Warmwasserpumpe",
+       "create": {
+        "configuration": {
+         "EndpointId": 13,
+         "NodeId": 3
+        },
+        "location": [
+         "DIRIGERA"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Warmwasserpumpe"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "3_13",
+       "instanceID": 28678,
+       "parent": "3"
+      },
+      {
+       "Id": "3.10",
+       "Name": "Sensor Gast",
+       "create": {
+        "configuration": {
+         "EndpointId": 10,
+         "NodeId": 3
+        },
+        "location": [
+         "DIRIGERA"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Sensor Gast"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "3_10",
+       "instanceID": 14915,
+       "parent": "3"
+      },
+      {
+       "Id": "3.12",
+       "Name": "Hue Aurelle",
+       "create": {
+        "configuration": {
+         "EndpointId": 12,
+         "NodeId": 3
+        },
+        "location": [
+         "DIRIGERA"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Hue Aurelle"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "3_12",
+       "instanceID": 43318,
+       "parent": "3"
+      },
+      {
+       "Id": "5",
+       "Name": "Shelly Plug S Gen3",
+       "ProductName": "Shelly Plug S Gen3",
+       "Subscription": "OK!",
+       "VendorName": "Shelly",
+       "create": {
+        "configuration": {
+         "EndpointId": 0,
+         "NodeId": 5
+        },
+        "moduleID": "{72390BA3-67DD-40E1-B907-ECC7889DB620}",
+        "name": "Shelly Plug S Gen3"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "5"
+      },
+      {
+       "Id": "5.1",
+       "Name": "Ein/Aus Steckdose",
+       "create": {
+        "configuration": {
+         "EndpointId": 1,
+         "NodeId": 5
+        },
+        "location": [
+         "Shelly Plug S Gen3"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Ein/Aus Steckdose"
+       },
+       "expanded": true,
+       "id": "5_1",
+       "instanceID": 40314,
+       "parent": "5"
+      },
+      {
+       "Id": "6",
+       "Name": "ALPSTUGA air quality monitor",
+       "ProductName": "ALPSTUGA air quality monitor",
+       "Subscription": "OK!",
+       "VendorName": "IKEA of Sweden",
+       "create": {
+        "configuration": {
+         "EndpointId": 0,
+         "NodeId": 6
+        },
+        "moduleID": "{72390BA3-67DD-40E1-B907-ECC7889DB620}",
+        "name": "ALPSTUGA air quality monitor"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "6"
+      },
+      {
+       "Id": "6.1",
+       "Name": "Luftqualitätssensor",
+       "create": {
+        "configuration": {
+         "EndpointId": 1,
+         "NodeId": 6
+        },
+        "location": [
+         "ALPSTUGA air quality monitor"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Luftqualitätssensor"
+       },
+       "expanded": true,
+       "id": "6_1",
+       "instanceID": 51172,
+       "parent": "6"
+      },
+      {
+       "Id": "11",
+       "Name": "Presence Multi-Sensor FP300",
+       "ProductName": "Presence Multi-Sensor FP300",
+       "Subscription": "OK (ICD)",
+       "VendorName": "Aqara",
+       "create": {
+        "configuration": {
+         "EndpointId": 0,
+         "NodeId": 11
+        },
+        "moduleID": "{72390BA3-67DD-40E1-B907-ECC7889DB620}",
+        "name": "Presence Multi-Sensor FP300"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "11"
+      },
+      {
+       "Id": "11.1",
+       "Name": "Anwesenheitssensor",
+       "create": {
+        "configuration": {
+         "EndpointId": 1,
+         "NodeId": 11
+        },
+        "location": [
+         "Presence Multi-Sensor FP300"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Anwesenheitssensor"
+       },
+       "expanded": true,
+       "id": "11_1",
+       "instanceID": 15486,
+       "parent": "11"
+      },
+      {
+       "Id": "11.2",
+       "Name": "Lichtsensor",
+       "create": {
+        "configuration": {
+         "EndpointId": 2,
+         "NodeId": 11
+        },
+        "location": [
+         "Presence Multi-Sensor FP300"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Lichtsensor"
+       },
+       "expanded": true,
+       "id": "11_2",
+       "instanceID": 22153,
+       "parent": "11"
+      },
+      {
+       "Id": "11.3",
+       "Name": "Temperatursensor",
+       "create": {
+        "configuration": {
+         "EndpointId": 3,
+         "NodeId": 11
+        },
+        "location": [
+         "Presence Multi-Sensor FP300"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Temperatursensor"
+       },
+       "expanded": true,
+       "id": "11_3",
+       "instanceID": 48669,
+       "parent": "11"
+      },
+      {
+       "Id": "11.4",
+       "Name": "Luftfeuchtigkeitssensor",
+       "create": {
+        "configuration": {
+         "EndpointId": 4,
+         "NodeId": 11
+        },
+        "location": [
+         "Presence Multi-Sensor FP300"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Luftfeuchtigkeitssensor"
+       },
+       "expanded": true,
+       "id": "11_4",
+       "instanceID": 27975,
+       "parent": "11"
+      },
+      {
+       "Id": "11.5",
+       "Name": "Stromquelle",
+       "create": {
+        "configuration": {
+         "EndpointId": 5,
+         "NodeId": 11
+        },
+        "location": [
+         "Presence Multi-Sensor FP300"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Stromquelle"
+       },
+       "expanded": true,
+       "id": "11_5",
+       "instanceID": 16670,
+       "parent": "11"
+      },
+      {
+       "Id": "12",
+       "Name": "BILRESA dual button",
+       "ProductName": "BILRESA dual button",
+       "Subscription": "OK (ICD)",
+       "VendorName": "IKEA of Sweden",
+       "create": {
+        "configuration": {
+         "EndpointId": 0,
+         "NodeId": 12
+        },
+        "moduleID": "{72390BA3-67DD-40E1-B907-ECC7889DB620}",
+        "name": "BILRESA dual button"
+       },
+       "expanded": true,
+       "icons": {
+        "Info": "ips:info"
+       },
+       "id": "12"
+      },
+      {
+       "Id": "12.1",
+       "Name": "Generischer Schalter",
+       "create": {
+        "configuration": {
+         "EndpointId": 1,
+         "NodeId": 12
+        },
+        "location": [
+         "BILRESA dual button"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Generischer Schalter"
+       },
+       "expanded": true,
+       "id": "12_1",
+       "instanceID": 38505,
+       "parent": "12"
+      },
+      {
+       "Id": "12.2",
+       "Name": "Generischer Schalter",
+       "create": {
+        "configuration": {
+         "EndpointId": 2,
+         "NodeId": 12
+        },
+        "location": [
+         "BILRESA dual button"
+        ],
+        "moduleID": "{635896BE-80D5-9C11-F299-1BD872EAA0C9}",
+        "name": "Generischer Schalter"
+       },
+       "expanded": true,
+       "id": "12_2",
+       "instanceID": 25334,
+       "parent": "12"
+      },
+      {
+       "Id": "8",
+       "Name": "KLIPPBOK water leak sensor",
+       "ProductName": "KLIPPBOK water leak sensor",
+       "Subscription": "Nicht gefunden",
+       "VendorName": "IKEA of Sweden",
+       "expanded": true,
+       "id": "8"
+      },
+      {
+       "Name": "Hardware\\Matter\\DIRIGERA\\KLIPPBOK water leak sensor\\Wasserleck Sensor (8)",
+       "id": "8_1",
+       "instanceID": 26374,
+       "parent": "8"
+      },
+      {
+       "Id": "10",
+       "Name": "MYGGBETT door/window sensor",
+       "ProductName": "MYGGBETT door/window sensor",
+       "Subscription": "Nicht gefunden",
+       "VendorName": "IKEA of Sweden",
+       "expanded": true,
+       "id": "10"
+      },
+      {
+       "Name": "Hardware\\Matter\\DIRIGERA\\MYGGBETT door/window sensor\\Kontakt Sensor (10)",
+       "id": "10_1",
+       "instanceID": 46072,
+       "parent": "10"
+      }
+     ]
+    }
+   ]
+  },
+  "namen": {
+   "28678": "Warmwasserpumpe",
+   "14915": "Sensor Gast",
+   "43318": "Hue Aurelle",
+   "40314": "Ein/Aus Steckdose",
+   "51172": "Luftqualitätssensor",
+   "15486": "Anwesenheitssensor",
+   "22153": "Lichtsensor",
+   "48669": "Temperatursensor",
+   "27975": "Luftfeuchtigkeitssensor",
+   "16670": "Stromquelle",
+   "38505": "Generischer Schalter",
+   "25334": "Generischer Schalter",
+   "26374": "Wasserleck Sensor",
+   "46072": "Kontakt Sensor"
+  }
+ }
+}

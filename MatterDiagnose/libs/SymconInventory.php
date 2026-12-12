@@ -80,8 +80,13 @@ class SymconInventory
      * Zeile im Konfigurator wiederzufinden, die Symcon-Namen, um das Gerät
      * überhaupt zu erkennen. Sie kommen als "endpointNames" mit.
      *
+     * "nameInstance" ist die Instanz, deren Objektname für das Gerät steht (0 = keine,
+     * siehe withObjectName): die Geräteinstanz an Endpunkt 0, sonst die Instanz an
+     * Endpunkt 1 ("nameFromEndpoint"). Höhere Endpunkte zählen nicht, dort liegen bei einer
+     * Bridge die gebrückten Geräte (DIRIGERA: 10, 12, 13).
+     *
      * @param array<mixed> $form dekodiertes IPS_GetConfigurationForm des Konfigurators
-     * @return array<int, array{nodeId: int, name: string, vendor: string, product: string, subscription: ?string, instanceId: int, endpointNames: array<int, string>, endpointInstances: array<int, int>}>
+     * @return array<int, array{nodeId: int, name: string, vendor: string, product: string, subscription: ?string, instanceId: int, endpointNames: array<int, string>, endpointInstances: array<int, int>, nameInstance: int, nameFromEndpoint: bool}>
      */
     public static function devicesFromConfiguratorForm(array $form): array
     {
@@ -107,9 +112,14 @@ class SymconInventory
         $endpointsByRowId  = [];
         $instancesByRowId  = [];
         $ownInstanceByRowId = [];
+        $instanceByEndpoint = [];
         foreach ($list['values'] as $row) {
             if (!is_array($row) || !isset($row['parent'])) {
                 continue;
+            }
+            // Den Endpunkt trägt die Zeilenkennung („8_1"), auch bei der Unterzeile ohne "Id"
+            if ((int)($row['instanceID'] ?? 0) > 0 && preg_match('/_(\d+)$/', (string)($row['id'] ?? ''), $match) === 1) {
+                $instanceByEndpoint[(string)$row['parent']][(int)$match[1]] ??= (int)$row['instanceID'];
             }
             if (!isset($row['Id'])) {
                 $ownInstanceByRowId[(string)$row['parent']] ??= (int)($row['instanceID'] ?? 0);
@@ -134,8 +144,10 @@ class SymconInventory
             if (!is_numeric($nodeId)) {
                 continue;
             }
-            $subscription = $row['Subscription'] ?? null;
-            $devices[]    = [
+            $subscription   = $row['Subscription'] ?? null;
+            $byEndpoint     = $instanceByEndpoint[(string)($row['Id'] ?? '')] ?? [];
+            $deviceInstance = (int)($row['instanceID'] ?? 0) ?: ($byEndpoint[0] ?? 0);
+            $devices[]      = [
                 'nodeId'        => (int)$nodeId,
                 'name'          => (string)($row['Name'] ?? ''),
                 'vendor'        => (string)($row['VendorName'] ?? ''),
@@ -144,10 +156,41 @@ class SymconInventory
                 'instanceId'    => (int)($row['instanceID'] ?? 0) ?: ($ownInstanceByRowId[(string)($row['Id'] ?? '')] ?? 0),
                 'endpointNames'     => $endpointsByRowId[(string)($row['Id'] ?? '')] ?? [],
                 'endpointInstances' => $instancesByRowId[(string)($row['Id'] ?? '')] ?? [],
+                'nameInstance'      => $deviceInstance ?: ($byEndpoint[1] ?? 0),
+                'nameFromEndpoint'  => $deviceInstance === 0 && isset($byEndpoint[1]),
             ];
         }
 
         return $devices;
+    }
+
+    /**
+     * Benennt ein Gerät wie im Objektbaum. Der Konfigurator nennt die Knotenzeile nach dem
+     * Produkt, bei mehreren gleichen Sensoren blieb nur die Id (Forum t/144417/88). Das
+     * Produkt bleibt in "product" und steht in der Geräteliste beim Hersteller.
+     *
+     * Eine Endpunkt-Instanz heißt ab Werk „Kontakt Sensor", und ob der Anwender sie
+     * umbenannt hat, verrät der Konfigurator nicht (create.name folgt dem Objektnamen).
+     * In den Befunden steht dann das Produkt dahinter, "objectName" ist der Name allein.
+     *
+     * @param array<string, mixed> $device aus devicesFromConfiguratorForm
+     * @return array<string, mixed>
+     */
+    public static function withObjectName(array $device, string $objectName): array
+    {
+        $objectName = trim($objectName);
+        $product    = trim((string)($device['product'] ?? ''));
+        $product    = $product !== '' ? $product : trim((string)($device['name'] ?? ''));
+        if ($objectName === '' || strcasecmp($objectName, $product) === 0) {
+            return $device;
+        }
+        $device['product']    = $product;
+        $device['objectName'] = $objectName;
+        $device['name']       = ($device['nameFromEndpoint'] ?? false) === true && $product !== ''
+            ? sprintf('%s [%s]', $objectName, $product)
+            : $objectName;
+
+        return $device;
     }
 
     /**

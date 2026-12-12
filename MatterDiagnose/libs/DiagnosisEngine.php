@@ -1007,6 +1007,10 @@ class DiagnosisEngine
         // Bewusst nicht das vom Modul vorbereitete "label": Dort hängt die
         // Altersangabe der letzten Daten dran, die hier nichts zur Sache tut.
         // Mit Symcon-Instanz, wenn bekannt (Blindtest 05.10.2026) — sprachneutral als #ID
+        // Stammt der Name von einer Endpunkt-Instanz, steht er ohnehin in der Klammer dahinter
+        if (($device['nameFromEndpoint'] ?? false) === true && (string)($device['product'] ?? '') !== '') {
+            $device['name'] = (string)$device['product'];
+        }
         $label     = self::nodeLabel($device);
         $endpoints = $device['endpointNames'] ?? [];
         if (!is_array($endpoints) || $endpoints === []) {

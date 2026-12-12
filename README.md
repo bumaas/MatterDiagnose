@@ -166,14 +166,19 @@ in Bericht, Änderungen oder Befunde gelangen.
 
 **Welche Geräte gibt es überhaupt?**
 - Unter den Befunden steht eine Zeile je Gerät: Name (bei eigenen Geräten der
-  Symcon-Name mit Id, sonst der Hostname), Anbindung (Thread oder LAN/WLAN),
+  Name aus dem Objektbaum mit Id, sonst der Hostname), Hersteller mit Modell,
+  Anbindung (LAN/WLAN oder Thread samt dem Border Router, der das Gerät
+  annonciert, beschriftet wie im Befund „Thread Border Router gefunden"),
   Betrieb (Batterie, Netz oder unbekannt; Batterie steht bei jedem Thread-Gerät,
   für das Symcon Batteriewerte führt, auch wenn es wie ein Türschloss nie
   schläft), je System eine Spalte mit Häkchen
   („Symcon" ist diese Installation, „A", „B" … sind die anderen Systeme im Netz,
-  deren Kennung und Gerätezahl die Zeile darunter nennt), der Border Router, der
-  es annonciert (beschriftet wie im Befund „Thread Border Router gefunden"; ein
-  LAN-/WLAN-Gerät meldet sich selbst und hat keinen) und seine Adresse.
+  deren Kennung und Gerätezahl die Zeile darunter nennt) und seine Adresse.
+- Der Name aus dem Objektbaum ist der der Geräteinstanz. Wer zu einem Gerät nur
+  Instanzen der einzelnen Endpunkte angelegt hat, sieht den Namen der Instanz an
+  Endpunkt 1, in den Befunden mit dem Produkt dahinter („Fenster Bad [MYGGBETT
+  door/window sensor]"). Ohne Instanz steht dort der Name aus dem Matter
+  Konfigurator. Nach dem Umbenennen gilt der neue Name ab der nächsten Prüfung.
 - Fremde Systeme haben aus der Annonce keinen Namen; welches davon Apple Home oder
   DIRIGERA ist, erkennt man an der Besetzung der Spalte. Einmal erkannt, lässt sich
   das System in der Konfiguration unter **„Namen für andere Systeme"** benennen. Nach

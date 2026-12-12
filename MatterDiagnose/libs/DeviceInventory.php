@@ -119,7 +119,7 @@ class DeviceInventory
                 $entry['symcon'] = true;
                 $knownDevice     = $byNode[$parsed['node']] ?? null;
                 if ($knownDevice !== null) {
-                    $entry['name']     = (string)$knownDevice['name'];
+                    $entry['name']     = (string)($knownDevice['objectName'] ?? $knownDevice['name']);
                     $entry['nodeId']   = (int)$knownDevice['nodeId'];
                     $entry['vendor']   = trim((string)($knownDevice['vendor'] ?? ''));
                     $entry['_product'] = trim((string)($knownDevice['product'] ?? ''));
@@ -443,6 +443,12 @@ class DeviceInventory
         } while ($index >= 0);
 
         return $label;
+    }
+
+    /** „IKEA of Sweden MYGGBETT door/window sensor", aber „Shelly Plug S Gen3" ohne doppeltes „Shelly". */
+    public static function vendorLabel(string $vendor, string $model): string
+    {
+        return $vendor !== '' && stripos($model . ' ', $vendor . ' ') === 0 ? $model : trim($vendor . ' ' . $model);
     }
 
     /** "CA1ACE989841CBEB.local" → "CA1ACE989841CBEB"; ohne Host der Hinweis, dass nichts aufgelöst wurde. */

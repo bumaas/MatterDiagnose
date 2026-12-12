@@ -128,32 +128,27 @@
                 {
                     "caption": "Device",
                     "name": "Name",
-                    "width": "260px"
+                    "width": "300px"
                 },
                 {
                     "caption": "Manufacturer",
                     "name": "Vendor",
-                    "width": "180px"
+                    "width": "230px"
                 },
                 {
                     "caption": "Connection",
                     "name": "Link",
-                    "width": "90px"
+                    "width": "210px"
                 },
                 {
                     "caption": "Power",
                     "name": "Power",
-                    "width": "90px"
+                    "width": "80px"
                 },
                 {
                     "caption": "Symcon",
                     "name": "F0",
                     "width": "70px"
-                },
-                {
-                    "caption": "Border router",
-                    "name": "Via",
-                    "width": "200px"
                 },
                 {
                     "caption": "Address",
@@ -172,7 +167,7 @@
         },
         {
             "type": "Label",
-            "caption": "One row per device. A device announces itself once per system it belongs to; the columns \"Symcon\", \"A\", \"B\" … show which systems it is in — Symcon is this installation, the others are listed above with their ID. Thread devices are announced by a border router on their behalf (column \"Border router\", labelled as in the finding above), LAN/WLAN devices by themselves.",
+            "caption": "One row per device. Your own devices carry their name from the object tree, the model stands next to the manufacturer. A device announces itself once per system it belongs to; the columns \"Symcon\", \"A\", \"B\" … show which systems it is in — Symcon is this installation, the others are listed above with their ID. Thread devices are announced by a border router on their behalf (column \"Connection\", labelled as in the finding above), LAN/WLAN devices by themselves.",
             "italic": true
         }
     ],

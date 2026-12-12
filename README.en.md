@@ -165,14 +165,18 @@ they reach the report, the changes or the findings.
 
 **Which devices are there at all?**
 - Below the findings there is one row per device: name (for your own devices the
-  Symcon name with Id, otherwise the host name), connection (Thread or LAN/WLAN),
-  power (battery, mains or unknown; battery applies to every Thread device for
+  name from the object tree with Id, otherwise the host name), manufacturer with
+  model, connection (LAN/WLAN, or Thread plus the border router announcing the
+  device, labelled as in the finding "Thread border router found"), power (battery, mains or unknown; battery applies to every Thread device for
   which Symcon keeps battery values, even if it never sleeps, like a door
   lock), one column per system with a tick ("Symcon"
   is this installation, "A", "B" … are the other systems in the network, whose ID
-  and device count the line below gives), the border router announcing it
-  (labelled as in the finding "Thread border router found"; a LAN/WLAN device
-  announces itself and has none) and its address.
+  and device count the line below gives) and its address.
+- The name from the object tree is that of the device instance. If you only created
+  instances for the individual endpoints of a device, the list shows the name of the
+  instance on endpoint 1, and the findings add the product ("Bathroom window
+  [MYGGBETT door/window sensor]"). Without an instance the name from the Matter
+  configurator remains. After renaming, the new name applies from the next check on.
 - Other systems carry no name in their announcement; which one is Apple Home or
   DIRIGERA shows in which devices tick that column. Once recognised, name the
   system in the configuration under **"Names for other systems"**. Once applied, its

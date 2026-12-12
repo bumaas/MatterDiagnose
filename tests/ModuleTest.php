@@ -81,14 +81,14 @@ $mitGeraeten->attributSetzen('Devices', json_encode([
         ['id' => '77770000BBBB0002', 'label' => 'B', 'letter' => 'B', 'named' => false, 'own' => false, 'count' => 2],
     ],
     'rows' => [
-        ['Name' => 'Steckdose', 'Vendor' => 'Shelly', 'Link' => 'WLAN', 'Power' => 'Netz', 'F0' => '✓', 'F1' => '✓', 'F2' => '', 'Via' => '', 'Address' => '192.0.2.7'],
+        ['Name' => 'Steckdose', 'Vendor' => 'Shelly', 'Link' => 'LAN/WLAN', 'Power' => 'Netz', 'F0' => '✓', 'F1' => '✓', 'F2' => '', 'Address' => '192.0.2.7'],
     ],
 ], JSON_THROW_ON_ERROR));
 $voll = $formular($mitGeraeten);
 
 $geraete = $element($voll['actions'], 'Devices');
 $spalten = array_column($geraete['columns'] ?? [], 'name');
-assertSame(['Name', 'Vendor', 'Link', 'Power', 'F0', 'F1', 'F2', 'Via', 'Address'], $spalten, 'Formular: eine Spalte je System zwischen Power und Via');
+assertSame(['Name', 'Vendor', 'Link', 'Power', 'F0', 'F1', 'F2', 'Address'], $spalten, 'Formular: eine Spalte je System zwischen Power und Address');
 assertSame('Apple Home (A)', $geraete['columns'][5]['caption'] ?? null, 'Formular: benanntes System mit Buchstabe');
 assertSame(1, count($geraete['values'] ?? []), 'Formular: Gerätezeilen aus dem letzten Lauf');
 assertSame(1, $geraete['rowCount'] ?? null, 'Formular: Zeilenzahl folgt der Liste');

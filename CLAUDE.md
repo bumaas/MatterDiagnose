@@ -92,7 +92,7 @@ library.json, PHP-Syntax, JSON-Gültigkeit, Tests, `check_locale.php`, Stil und 
 einem Durchgang. Beim Entwickeln einzeln:
 
 ```bash
-C:/php/php tests/run_tests.php           # alle Unit-Tests, je Datei ein Prozess (Stand 06.12.2026: 2295 Prüfungen)
+C:/php/php tests/run_tests.php           # alle Unit-Tests, je Datei ein Prozess (Stand 12.12.2026: 2324 Prüfungen)
 C:/php/php tests/DiagnosisEngineTest.php # eine Testdatei allein — so ruft die CI jede auf
 C:/php/php tests/check_locale.php        # Übersetzungs-Vollständigkeit
 C:/php/php tests/check_presentations.php # Darstellungsparameter
@@ -507,6 +507,19 @@ Loerdys Dump (66 KB) hat in einem Durchgang zwei Fehldiagnosen aufgedeckt.
 
 ### Geräte erkennen und benennen
 
+- **Eigene Geräte heißen wie im Objektbaum** (build 109, eXxeL12 t/144417/88): Der
+  Konfigurator nennt die Knotenzeile nach dem Produkt, am nuc gab es so zwei MYGGBETT.
+  `SymconInventory::withObjectName` setzt den Namen der `nameInstance` ein, das Produkt steht
+  über `model` beim Hersteller (`DeviceInventory::vendorLabel` ohne doppeltes „Shelly“).
+  Zwei Bauformen: am nuc eine Geräteinstanz je Gerät (Endpunkt 0), an der Testbox nur
+  Endpunkt-Instanzen. Dort gilt Endpunkt 1, und weil er ab Werk „Kontakt Sensor“ heißt und
+  der Konfigurator keinen Vorgabenamen liefert (`create.name` folgt dem Objektnamen), hängt
+  in den Befunden das Produkt dahinter. Höhere Endpunkte zählen nie: Bei einer Bridge liegen
+  dort die gebrückten Geräte. Der Name kann sich seither zwischen zwei Läufen ändern, also
+  nie über ihn vergleichen; `ChangeTracker::sameDevices` nimmt die Node-ID, solange sie
+  eindeutig ist. Den Platz fürs Modell gab die Spalte „Border Router“, die jetzt in
+  „Anbindung“ steht („Thread über Wohnzimmer (Apple)“), Summe der festen Breiten
+  unverändert 820 px. Test `ObjectNameTest`, Fixture `symcon/object_names.json`.
 - **SII allein sagt nichts über Batterie** (build 39): Die GRILLPLATS am Strom galt als
   Batteriegerät (SII 2000; KLIPPBOK 15800, MYGGBETT 17000, Shellys nur `T=0`).
   `MatterDiscovery::sleepyFromTxt`: `ICD` oder SII ≥ 5000 ms → Batterie, TXT ohne → Netz, kein

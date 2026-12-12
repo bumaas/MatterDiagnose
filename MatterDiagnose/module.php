@@ -1121,17 +1121,20 @@ class MatterDiagnose extends IPSModuleStrict
             if (($device['controller'] ?? null) !== null) {
                 $name .= ' ' . $this->Translate('(controller of the system)');
             }
+            // LAN-/WLAN-Geräte melden sich selbst, nur ein Thread-Gerät braucht den Border Router
+            $connection = $this->Translate($link[$device['link']] ?? $device['link']);
+            if ($device['link'] === DeviceInventory::LINK_THREAD && $device['via'] !== '' && $device['via'] !== DeviceInventory::VIA_SELF) {
+                $connection .= ' ' . sprintf($this->Translate('via %s'), $device['via']);
+            }
             $row = [
                 'Name'   => $name,
-                'Vendor' => trim($device['vendor'] . ' ' . $device['model']),
-                'Link'   => $this->Translate($link[$device['link']] ?? $device['link']),
+                'Vendor' => DeviceInventory::vendorLabel($device['vendor'], $device['model']),
+                'Link'   => $connection,
                 'Power'  => $this->Translate($power[$device['power']] ?? $device['power']),
             ];
             foreach ($columns as $index => $column) {
                 $row['F' . $index] = in_array($column['id'], $device['fabricIds'], true) ? '✔' : '';
             }
-            // LAN-/WLAN-Geräte melden sich selbst — sie brauchen keinen Border Router
-            $row['Via']     = $device['via'] === DeviceInventory::VIA_SELF ? '–' : $device['via'];
             $row['Address'] = $device['addresses'][0] ?? '';
             $rows[]         = $row;
         }
@@ -1148,15 +1151,14 @@ class MatterDiagnose extends IPSModuleStrict
     private function deviceColumns(array $columns): array
     {
         $definition = [
-            ['caption' => 'Device', 'name' => 'Name', 'width' => '260px'],
-            ['caption' => 'Manufacturer', 'name' => 'Vendor', 'width' => '180px'],
-            ['caption' => 'Connection', 'name' => 'Link', 'width' => '90px'],
-            ['caption' => 'Power', 'name' => 'Power', 'width' => '90px'],
+            ['caption' => 'Device', 'name' => 'Name', 'width' => '300px'],
+            ['caption' => 'Manufacturer', 'name' => 'Vendor', 'width' => '230px'],
+            ['caption' => 'Connection', 'name' => 'Link', 'width' => '210px'],
+            ['caption' => 'Power', 'name' => 'Power', 'width' => '80px'],
         ];
         foreach ($columns as $index => $column) {
             $definition[] = ['caption' => DeviceInventory::columnTitle($column), 'name' => 'F' . $index, 'width' => '70px'];
         }
-        $definition[] = ['caption' => 'Border router', 'name' => 'Via', 'width' => '200px'];
         $definition[] = ['caption' => 'Address', 'name' => 'Address', 'width' => 'auto'];
 
         return $definition;
@@ -1247,6 +1249,10 @@ class MatterDiagnose extends IPSModuleStrict
             // in Symcon, nicht an den Annoncen — einmal lesen genügt.
             foreach ($known as &$bekannt) {
                 $bekannt['batteryVariables'] = $this->hasBatteryVariables($bekannt);
+                $nameInstance                = (int)($bekannt['nameInstance'] ?? 0);
+                if ($nameInstance > 0 && IPS_InstanceExists($nameInstance)) {
+                    $bekannt = SymconInventory::withObjectName($bekannt, IPS_GetName($nameInstance));
+                }
             }
             unset($bekannt);
 

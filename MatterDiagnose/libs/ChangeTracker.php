@@ -311,7 +311,7 @@ class ChangeTracker
                 || $severity === DiagnosisEngine::SEVERITY_OK) {
                 continue;
             }
-            $carried = array_values(array_intersect(array_map('strval', $previous['findingDevices'][$oldKey] ?? []), $unasked));
+            $carried = self::sameDevices(array_map('strval', $previous['findingDevices'][$oldKey] ?? []), $unasked);
             if ($carried === []) {
                 continue;
             }
@@ -341,6 +341,36 @@ class ChangeTracker
         }
 
         return $snapshot;
+    }
+
+    /**
+     * Welche Geräte aus $current schon in $old standen, in der Schreibweise von $current.
+     * Der Name kommt aus dem Objektbaum und kann sich zwischen zwei Läufen ändern (build 109);
+     * dann entscheidet die Node-ID. Tragen mehrere aktuelle Geräte dieselbe (zwei Controller),
+     * zählt nur der gleiche Name.
+     *
+     * @param array<int, string> $old „Name (Id 7)"
+     * @param array<int, string> $current
+     * @return array<int, string>
+     */
+    private static function sameDevices(array $old, array $current): array
+    {
+        $node = static fn(string $label): ?int => preg_match('/\(Id (\d+)\)$/', $label, $match) === 1 ? (int)$match[1] : null;
+
+        $currentNodes = array_map($node, $current);
+        $same         = [];
+        foreach ($old as $label) {
+            if (in_array($label, $current, true)) {
+                $same[] = $label;
+                continue;
+            }
+            $hits = $node($label) === null ? [] : array_keys($currentNodes, $node($label), true);
+            if (count($hits) === 1) {
+                $same[] = $current[$hits[0]];
+            }
+        }
+
+        return array_values(array_unique($same));
     }
 
     /**
