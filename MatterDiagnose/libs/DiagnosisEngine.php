@@ -44,7 +44,7 @@ class DiagnosisEngine
      *     borderRouters: array<int, array{name: string, host: string, addresses: array<int, string>, source: string, txt: array<string, string>}>,
      *     operationalDevices: array<int, array{instance: string, host: string, addresses: array<int, string>, source: string}>,
      *     commissionableDevices: array<int, array{instance: string, host: string, addresses: array<int, string>, source: string, commissioningMode?: int|null}>,
-     *     threadPrefixes: array<string, array{reachable: bool|null, testAddress: string, gateway: string|null, routeExists?: bool|null, pingSkipped?: bool, pingUnavailable?: bool, pingReason?: 'budget'|'no_device'|null, interface?: string|null}>,
+     *     threadPrefixes: array<string, array{reachable: bool|null, testAddress: string, gateway: string|null, routeExists?: bool|null, pingSkipped?: bool, pingUnavailable?: bool, pingReason?: 'budget'|'no_device'|null, interface?: string|null, unoffered?: bool}>,
      *     platform: string,
      *     systemCommands?: 'platform'|'shell'|null,
      *     osName?: string, Pflicht bei systemCommands = 'platform' (Name des Systems oder übersetzter Platzhalter),
@@ -366,6 +366,15 @@ class DiagnosisEngine
         // Präfixe ab. Die Aussage steht einmal im Eingang, nicht noch einmal je Präfix
         // als pingReason (Code-Review 07.10.2026: zwei Signale für dieselbe Tatsache).
         foreach ($systemCommands === null ? $input['threadPrefixes'] : [] as $prefix => $info) {
+            // Ein Bereich, den der Border Router gar nicht anbietet (RouteTable::notOffered),
+            // ist kein unerreichbares Thread-Netz: Bei reblade hing er an der veralteten
+            // Ansage einer einzigen Steckdose, die sich aus Symcon schalten ließ, und der
+            // Routenbefehl hätte zu nichts geführt (t/144417/82–86). Dazu gibt es keine
+            // belegte Abhilfe, also keinen Befund; ein Gerät, das wirklich ausfällt, melden
+            // die own_devices_*-Befunde.
+            if (($info['unoffered'] ?? false) === true) {
+                continue;
+            }
             // Netzname und Adressbereich gehören in eine Angabe: Sonst ist im
             // Bericht einmal von "MyHome2081938520" und einmal von
             // "fd89:6b7:bc55::" die Rede, ohne dass erkennbar wäre, dass

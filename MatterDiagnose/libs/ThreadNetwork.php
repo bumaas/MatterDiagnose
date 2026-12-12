@@ -208,7 +208,7 @@ class ThreadNetwork
     }
 
     /** Die Felder fürs Debug, in fester Reihenfolge: woran die Befunde hängen, dazu Name und Hersteller. */
-    private const DEBUG_FIELDS = ['nn', 'vn', 'tv', 'xp', 'pt', 'at', 'sb'];
+    private const DEBUG_FIELDS = ['nn', 'vn', 'tv', 'xp', 'pt', 'at', 'sb', 'omr'];
 
     /**
      * Die Werte der _meshcop-Felder für das Debug, Binärfelder als Hex („xp=BAE5… at=0000…“).
@@ -216,7 +216,9 @@ class ThreadNetwork
      * (t/144417/59, SLZB-MR5U neben HomePod) fehlten damit die Bytes, die `dns-sd` nur als
      * „?“ zeigt (MeshcopDebugTest). Freier Text mit Leerzeichen, Klammern, Anführungszeichen
      * oder „=“ steht in Hochkommas, ein Hochkomma darin verdoppelt; sonst ließe sich die
-     * Zeile nicht mehr in Felder zerlegen (Code-Review 15.10.2026).
+     * Zeile nicht mehr in Felder zerlegen (Code-Review 15.10.2026). Das OMR-Präfix steht
+     * lesbar mit Länge dabei („omr=fd89:6b7:bc55::/64“): reblades Dump (t/144417/84) ließ
+     * offen, ob einer seiner Hubs einen zweiten Adressbereich noch als Thread-Präfix führt.
      *
      * @param array<string, string> $txt
      */
@@ -226,7 +228,9 @@ class ThreadNetwork
         $parts  = [];
         foreach (self::DEBUG_FIELDS as $field) {
             if (isset($txt[$field]) && ($parsed[$field] ?? null) !== null) {
-                $value   = (string)$parsed[$field];
+                $value   = $field === 'omr'
+                    ? $parsed['omr']['prefix'] . '/' . $parsed['omr']['length']
+                    : (string)$parsed[$field];
                 $parts[] = $field . '=' . ($value === '' || preg_match('/[\s()\'"=]/', $value) === 1
                     ? "'" . str_replace("'", "''", $value) . "'"
                     : $value);

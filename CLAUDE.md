@@ -92,7 +92,7 @@ library.json, PHP-Syntax, JSON-Gültigkeit, Tests, `check_locale.php`, Stil und 
 einem Durchgang. Beim Entwickeln einzeln:
 
 ```bash
-C:/php/php tests/run_tests.php           # alle Unit-Tests, je Datei ein Prozess (Stand 11.11.2026: 2242 Prüfungen)
+C:/php/php tests/run_tests.php           # alle Unit-Tests, je Datei ein Prozess (Stand 06.12.2026: 2295 Prüfungen)
 C:/php/php tests/DiagnosisEngineTest.php # eine Testdatei allein — so ruft die CI jede auf
 C:/php/php tests/check_locale.php        # Übersetzungs-Vollständigkeit
 C:/php/php tests/check_presentations.php # Darstellungsparameter
@@ -164,7 +164,8 @@ Geräte mit Adressen und Schlafangabe, offene Nachfragen, Direktabfragen je Rout
 Routentabelle roh und geparst, Bewertung, Pings, Symcon-Geräte mit Abo, seit build 47 die
 gemessene Dauer je Abschnitt, seit build 91 die Werte der _meshcop-Felder `nn vn tv xp pt at sb` je
 Border Router (`ThreadNetwork::debugFields`, Binärfelder als Hex; Boui t/144417/59: `dns-sd`
-zeigt nicht druckbare Bytes nur als „?“, für `thread_dataset_mismatch` fehlten so die Werte). Bei einer Forumsrückfrage ist das der Auszug, um den man bittet;
+zeigt nicht druckbare Bytes nur als „?“, für `thread_dataset_mismatch` fehlten so die Werte),
+seit build 108 dazu `omr` als Präfix mit Länge. Bei einer Forumsrückfrage ist das der Auszug, um den man bittet;
 Loerdys Dump (66 KB) hat in einem Durchgang zwei Fehldiagnosen aufgedeckt.
 
 ## Regeln aus Lehrgeld
@@ -430,6 +431,29 @@ Loerdys Dump (66 KB) hat in einem Durchgang zwei Fehldiagnosen aufgedeckt.
   Spezifikationsform mit `0000`; vorher fielen X, X<<16 und X<<32 zu einem Stand zusammen.
   Zwei Spezifikationsformen vergleichen weiter exakt. Vor dem Fix 4 rote Prüfungen, danach
   17 grün.
+- **Ein Bereich, den kein Border Router anbietet, ist kein Thread-Netz ohne Weg** (build 108,
+  reblade t/144417/82–87, Dump in #84, SymBox): Neun Aqara-Hubs bilden ein Thread-Netz, 46
+  Thread-Geräte liegen in `fd1a:51a9:56c3:1::`, alle vom Camera Hub G5 Pro `.191` angesagt.
+  Eine einzige Steckdose (Aqara Wall Outlet H2 UK, Id 100) stand beim G5 Pro `.171` mit einer
+  Adresse aus `fd5a:c1ae:6f8:1::`. Die SymBox hatte für `fd1a…` neun Routen gelernt, auch vom
+  `.171`, für `fd5a…` keine. Der Bericht meldete rot `thread_prefix_unreachable` mit
+  Routenbefehl über den `.171`; der Ping (0 von 5) kostete 6 s, das eigentliche Netz blieb
+  `thread_prefix_untested_budget`. Die Steckdose ließ sich aus Symcon schalten.
+  `RouteTable::notOffered` urteilt: keine Route zum /64, aber vom vorgeschlagenen Gateway eine
+  gelernte Route zu einem anderen /64 oder enger. Dann kommen dessen Routenansagen an, und
+  der Bereich ist nicht darunter. Das Modul pingt ihn nicht, die Engine meldet nichts dazu
+  (`unoffered`), im Debug steht eine Zeile „Präfix …“. Ohne gelernte Route über dieses Gateway
+  (Windows, Routen von Hand) bleibt der rote Befund. Einen Ersatzbefund gibt es nicht, weil
+  eine belegte Abhilfe fehlt (Burkhard 05.12.2026); ein Hinweis am Gerät kommt erst, wenn
+  jemand einen Ausfall in dieser Lage meldet. Offen ist, über welche Adresse Symcon die
+  Steckdose erreicht und ob der Eintrag am Hub oder an der Steckdose hängt. Ein Neustart des
+  Hubs als Versuch wurde verworfen (Ergebnis mehrdeutig, und der Zustand wäre weg).
+  Seit demselben Build steht `omr` lesbar im Debug (`omr=fd89:6b7:bc55::/64`); bei reblade
+  ließ sich nur aus dem fehlenden Netznamen am Präfix schließen, dass kein Hub `fd5a…` als
+  OMR nennt. Ein Urteil über `omr` (alle Border Router nennen ihr OMR, keiner diesen Bereich)
+  griffe auch unter Windows, dafür fehlt ein Mitschnitt mit den TXT-Bytes. Test
+  `UnofferedPrefixTest`, Fixture `debug/reblade_2026-12-05.txt` (mit `MeshcopDebugTest` vor
+  dem Fix 16 rote Prüfungen, danach 54 grün).
 - **Zwei Border Router, eine Route mit zwei Next Hops** (build 88, Alexandro PN
   t/144583/17): Sagen Apple TV und Aqara Hub M3 dasselbe Präfix an, schreibt `ip -6 route`
   die Route als Multipath. Die Kopfzeile hat kein `dev`, Gateway und Schnittstelle stehen in

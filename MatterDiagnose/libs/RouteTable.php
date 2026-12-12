@@ -526,6 +526,43 @@ class RouteTable
         return false;
     }
 
+    /**
+     * Bietet der Border Router den Adressbereich gar nicht an? Ja, wenn zum /64 keine
+     * Route führt, der Rechner von diesem Gateway aber eine Route zu einem anderen /64
+     * (oder enger) gelernt hat: Dann kommen seine Routenansagen an und werden in dieser
+     * Länge angenommen, und dieser Bereich ist nicht darunter. Ein Routenbefehl über das
+     * Gateway führt dann zu nichts.
+     *
+     * Anlass (reblade, t/144417/82–86, 05.12.2026): Eine einzige Steckdose stand beim
+     * Camera Hub G5 Pro mit einer Adresse aus fd5a:c1ae:6f8:1:: in der Ansage, alle
+     * anderen Thread-Geräte lagen in fd1a:51a9:56c3:1::, wohin die SymBox neun Routen
+     * gelernt hatte, auch von diesem Hub. Der Bericht meldete rot „Thread-Funknetz nicht
+     * erreichbar“ mit Routenbefehl; die Steckdose ließ sich aus Symcon schalten.
+     *
+     * Ohne gelernte Route über dieses Gateway (Windows, das solche Wege nicht übernimmt,
+     * oder von Hand gesetzte Routen) gibt es kein Urteil; eine kürzere gelernte Route
+     * belegt nicht, dass ein /64 angenommen würde.
+     *
+     * @param array<int, array{prefix: string, length: int, gateway?: ?string, learned?: bool}> $routes
+     */
+    public static function notOffered(array $routes, string $prefix64, ?string $gateway): bool
+    {
+        $router = $gateway === null ? false : @inet_pton(explode('%', $gateway, 2)[0]);
+        if (!is_string($router) || self::prefix64($prefix64) === null || self::hasRouteFor($routes, $prefix64)) {
+            return false;
+        }
+        foreach ($routes as $route) {
+            if (($route['learned'] ?? false) !== true || $route['length'] < 64 || ($route['gateway'] ?? null) === null) {
+                continue;
+            }
+            if (@inet_pton(explode('%', (string)$route['gateway'], 2)[0]) === $router) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** @param array{prefix: string, length: int, gateway: ?string, interface: string} $route */
     private static function routeKey(array $route): string
     {

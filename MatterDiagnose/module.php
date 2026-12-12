@@ -886,11 +886,18 @@ class MatterDiagnose extends IPSModuleStrict
         $threadPrefixes = [];
         foreach ($gateways as $prefix => $info) {
             $routeExists = $routesKnown === null ? null : RouteTable::hasRouteFor($routes, $prefix);
+            // Bietet der Border Router den Bereich gar nicht an, entfallen Ping und Befund:
+            // Bei reblade gingen 6 s in den Ping an die veraltete Adresse einer Steckdose,
+            // und für das eigentliche Thread-Netz blieb keine Zeit (t/144417/84).
+            $unoffered   = $routesKnown !== null && RouteTable::notOffered($routes, $prefix, $info['gateway']);
+            if ($unoffered) {
+                $this->debug('Präfix ' . $prefix, sprintf('von %s nicht angeboten (gelernte Routen über ihn führen nur in andere Bereiche): kein Ping, kein Befund', (string)$info['gateway']));
+            }
 
             // Kandidaten fürs Anpingen: Netzgeräte zuerst, Schlafende zuletzt — und
             // betriebsbereite vor koppelbereiten, die oft Karteileichen früherer
             // Fehlversuche sind (allDevices ist in dieser Reihenfolge gebaut).
-            $candidates = MatterDiscovery::pingCandidates($allDevices, $prefix, 2);
+            $candidates = $unoffered ? [] : MatterDiscovery::pingCandidates($allDevices, $prefix, 2);
 
             $reachable       = null;
             $pingUnavailable = false;
@@ -898,7 +905,7 @@ class MatterDiagnose extends IPSModuleStrict
             // Warum es kein Ergebnis gibt — je Ursache ein eigener Befund. Ohne
             // Systembefehle (osChecks) lässt die Engine die Präfix-Befunde ganz weg;
             // der Grund steht einmal im Eingang, nicht noch einmal je Präfix.
-            $pingReason      = !$quick && $candidates === [] ? 'no_device' : null;
+            $pingReason      = !$quick && !$unoffered && $candidates === [] ? 'no_device' : null;
             foreach ($quick || $osChecks !== null ? [] : $candidates as $address) {
                 // Thread-Endgeräte schlafen — mehrere Versuche mit Geduld, aber nur so
                 // viele, wie ohne Antwort noch ins Budget passen
@@ -937,8 +944,9 @@ class MatterDiagnose extends IPSModuleStrict
                 'routeExists' => $routeExists,
                 'pingSkipped'     => $quick,
                 'pingUnavailable' => $pingUnavailable,
-                'pingReason'      => $pingReason ?? ($quick ? null : 'inconclusive'),
+                'pingReason'      => $pingReason ?? ($quick || $unoffered ? null : 'inconclusive'),
                 'interface'       => $lanInterface,
+                'unoffered'       => $unoffered,
             ];
         }
         $this->debug('Thread-Präfixe', $threadPrefixes);

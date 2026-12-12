@@ -40,6 +40,15 @@ assertTrue(str_contains($apple, 'xp=BAE59F9A96C840D4'), "Apple: Extended PAN ID 
 assertTrue(str_contains($dirigera, 'at=000066F0D68A0000'), "DIRIGERA: Active Timestamp als Hex ($dirigera)");
 assertTrue(str_contains($dirigera, 'pt=75CBF6C3'), "DIRIGERA: Partition als Hex ($dirigera)");
 assertTrue(str_contains($dirigera, 'vn=IKEA'), "DIRIGERA: Hersteller als Text ($dirigera)");
+// Das OMR-Präfix gehört dazu (reblade, t/144417/84, 05.12.2026): Sein Dump ließ offen, ob
+// einer der neun Aqara-Hubs den Bereich fd5a:c1ae:6f8:1:: noch als sein Thread-Präfix führt.
+assertTrue(str_contains($dirigera, 'omr=fd89:6b7:bc55::/64'), "DIRIGERA: OMR-Präfix lesbar mit Länge ($dirigera)");
+assertTrue(!str_contains($apple, 'omr='), "Apple: kein OMR-Präfix, kein Feld ($apple)");
+assertSame(
+    'mn id rv xa sq bb dn (nn=MyHome2081938520 vn=IKEA tv=1.4.0 xp=BAE59F9A96C840D4 pt=75CBF6C3 at=000066F0D68A0000 sb=00000CB1 omr=fd89:6b7:bc55::/64)',
+    ThreadNetwork::debugTxt($meshcopTxt('meshcop_dirigera.bin')),
+    'DIRIGERA: omr steht mit Wert in der Klammer, nicht mehr bei den Schlüsseln'
+);
 assertTrue(preg_match('/^[\x20-\x7e]+$/', $apple) === 1, 'Apple: nur druckbare Zeichen im Debug');
 assertTrue(preg_match('/^[\x20-\x7e]+$/', $dirigera) === 1, 'DIRIGERA: nur druckbare Zeichen im Debug');
 
