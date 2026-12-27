@@ -85,6 +85,12 @@ class ChangeTracker
     /** Befunde über gekoppelte Geräte; ihre Gerätelisten sind die Urteile des Vorlaufs. */
     private const DEVICE_FINDING_PREFIX = 'own_devices_';
 
+    /**
+     * Sichtbar, aber ohne Verbindung (build 111). Fehlt der Hinweis in einem Lauf, heißt das
+     * nicht, dass die Verbindung steht (carryNoConnection).
+     */
+    private const NO_CONNECTION_FINDING = 'own_devices_no_connection';
+
     /** So viele Geräte nennt eine Änderungsmeldung beim Namen; die übrigen werden gezählt. */
     public const NAMED_DEVICES = 3;
 
@@ -150,6 +156,13 @@ class ChangeTracker
         ksort($titles);
         ksort($deviceLists);
 
+        $open = [];
+        foreach ($devices as $device) {
+            if (isset($noConnection[SymconInventory::deviceKey($device)])) {
+                $open[] = DiagnosisEngine::nodeLabel($device, false);
+            }
+        }
+
         return [
             'version'        => self::VERSION,
             'time'           => $time,
@@ -159,6 +172,8 @@ class ChangeTracker
             'findingTitles'  => $titles,
             'findingDevices' => $deviceLists,
             'noConnection'   => $noConnection,
+            // Dieselben Geräte in der Schreibweise der Befundlisten, für carryNoConnection
+            'noConnectionDevices' => $open,
         ];
     }
 
@@ -179,7 +194,7 @@ class ChangeTracker
             return $snapshot;
         }
         if (!isset($snapshot['findings'][self::SILENT_FINDING])) {
-            return self::carrySticky($previous, self::carryUnmeasured($previous, self::carryUnasked($previous, self::carryUntested($previous, $snapshot))));
+            return self::carrySticky($previous, self::carryUnmeasured($previous, self::carryNoConnection($previous, self::carryUnasked($previous, self::carryUntested($previous, $snapshot)))));
         }
 
         $carried                                   = $previous;
@@ -336,6 +351,49 @@ class ChangeTracker
                 $snapshot['findingDevices'][self::UNASKED_FINDING]
             );
         }
+        foreach (['findings', 'findingTitles', 'findingDevices'] as $field) {
+            if (isset($snapshot[$field])) {
+                ksort($snapshot[$field]);
+            }
+        }
+
+        return $snapshot;
+    }
+
+    /**
+     * Ein Gerät aus own_devices_no_connection bleibt dort, solange sein Abo hängt (build 112,
+     * Code-Review 27.12.2026). Der Hinweis fehlt auch, wenn die Zählung nach einem Neustart
+     * von Symcon neu beginnt oder die Ansage einen Lauf lang ausbleibt; daraus wurde „Behoben“
+     * und einen Lauf später „Neuer Befund“. Behoben ist er erst mit einem Abo auf OK oder
+     * frischen Werten, dann fällt das Gerät aus `noConnectionDevices`.
+     *
+     * @param array<string, mixed> $previous
+     * @param array<string, mixed> $snapshot
+     * @return array<string, mixed>
+     */
+    private static function carryNoConnection(array $previous, array $snapshot): array
+    {
+        $key = self::NO_CONNECTION_FINDING;
+        if (!isset($previous['findings'][$key])) {
+            return $snapshot;
+        }
+        $held = self::sameDevices(
+            array_map('strval', $previous['findingDevices'][$key] ?? []),
+            array_map('strval', $snapshot['noConnectionDevices'] ?? [])
+        );
+        if ($held === []) {
+            return $snapshot;
+        }
+        if (!isset($snapshot['findings'][$key])) {
+            $snapshot['findings'][$key] = $previous['findings'][$key];
+            if (isset($previous['findingTitles'][$key])) {
+                $snapshot['findingTitles'][$key] = $previous['findingTitles'][$key];
+            }
+        }
+        $snapshot['findingDevices'][$key] = array_values(array_unique(array_merge(
+            array_map('strval', $snapshot['findingDevices'][$key] ?? []),
+            $held
+        )));
         foreach (['findings', 'findingTitles', 'findingDevices'] as $field) {
             if (isset($snapshot[$field])) {
                 ksort($snapshot[$field]);
@@ -591,13 +649,17 @@ class ChangeTracker
     }
 
     /**
-     * Seit wann sichtbare Geräte ohne Verbindung sind, aus dem Vorlauf (build 111).
+     * Seit wann sichtbare Geräte ohne Verbindung sind, aus dem Vorlauf (build 111). Liegt der
+     * Vorlauf länger als $maxGap zurück, sagt er nichts über die Zeit dazwischen (build 112):
+     * Die Einträge bleiben, zählen aber ab jetzt.
      *
      * @return array<string, int> SymconInventory::deviceKey => Zeitpunkt
      */
-    public static function noConnectionSince(?array $snapshot): array
+    public static function noConnectionSince(?array $snapshot, int $now = 0, int $maxGap = PHP_INT_MAX): array
     {
-        return array_map('intval', (array)($snapshot['noConnection'] ?? []));
+        $tooOld = $now - (int)($snapshot['time'] ?? 0) > $maxGap;
+
+        return array_map(static fn($since): int => $tooOld ? $now : (int)$since, (array)($snapshot['noConnection'] ?? []));
     }
 
     /**

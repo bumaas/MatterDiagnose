@@ -92,7 +92,7 @@ library.json, PHP-Syntax, JSON-Gültigkeit, Tests, `check_locale.php`, Stil und 
 einem Durchgang. Beim Entwickeln einzeln:
 
 ```bash
-C:/php/php tests/run_tests.php           # alle Unit-Tests, je Datei ein Prozess (Stand 27.12.2026: 2377 Prüfungen)
+C:/php/php tests/run_tests.php           # alle Unit-Tests, je Datei ein Prozess (Stand 27.12.2026: 2391 Prüfungen)
 C:/php/php tests/DiagnosisEngineTest.php # eine Testdatei allein — so ruft die CI jede auf
 C:/php/php tests/check_locale.php        # Übersetzungs-Vollständigkeit
 C:/php/php tests/check_presentations.php # Darstellungsparameter
@@ -335,12 +335,24 @@ Loerdys Dump (66 KB) hat in einem Durchgang zwei Fehldiagnosen aufgedeckt.
   die Abo-Spalte nur mit `foundByName`, und `pending` galt immer als Übergang. Ein Lauf allein
   kann beides nicht trennen, deshalb führt die Momentaufnahme `noConnection`
   (`SymconInventory::deviceKey` => seit wann) und `own_devices_no_connection` kommt als Hinweis
-  ab 15 Minuten (`NO_CONNECTION_SECONDS`). Die Zählung beginnt neu, wenn das Gerät
-  verschwindet, Werte liefert oder Symcon neu startet (`IPS_GetKernelStartTime`). Schlafende
+  ab 15 Minuten (`NO_CONNECTION_SECONDS`). Die Zählung beginnt neu, wenn Symcon neu startet
+  (`IPS_GetKernelStartTime`), und endet mit einem Abo auf OK oder frischen Werten. Schlafende
   Geräte und solche ohne Schlafangabe bleiben außen vor. Das Feld ist neu, `VERSION` blieb 2:
   Ein alter Stand ohne das Feld heißt nur „noch nichts gemerkt“. Warum die Verbindung hängt,
   ist offen (Debug des Matter Controllers erbeten). Fixture `debug/slummi_2026-12-27.txt`,
   Test `NoConnectionTest` (vor dem Fix 23 rote Prüfungen, danach 33 grün).
+  **Build 112 nach dem Code-Review vom 27.12.2026:** Nach einem Neustart von Symcon oder einer
+  Ansage-Lücke fehlte der Hinweis einen Lauf lang, und `Changes` schrieb „Behoben“, obwohl das
+  Abo weiter hing. `ChangeTracker::carryNoConnection` hält ihn, solange das Gerät in
+  `noConnectionDevices` steht. Eine laufende Zählung übersteht eine Lücke, ein Vorlauf älter
+  als ein Tag (`NO_CONNECTION_MAX_GAP`, bei seltenerem Wächter zwei Intervalle) stellt sie auf
+  jetzt. Nur auf Nachfrage gefundene Geräte mit „Verbinde...“ zählen mit. Der Satz „Symcon
+  kann die Geräte also finden“ ist weg: Slummis Controller-Debug vom selben Tag zeigt
+  `Error::NotFound`, nach einem Klick auf das Info-Symbol stand das Abo in derselben Sekunde.
+  Offen: Bei „Nicht gefunden“ kennt das Modul nur eine Instanz des Knotens, frische Werte an
+  weiteren Endpunkten sieht es dann nicht (kein Mitschnitt). **Ein neuer Befund mit Zeitlogik
+  braucht einen Test über mehrere Läufe durch `diff()`.** Vor dem Fix 11 rote Prüfungen,
+  danach 47 grün.
 
 ### Thread-Netz und Routen
 

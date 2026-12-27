@@ -39,6 +39,9 @@ class MatterDiagnose extends IPSModuleStrict
     private const VAR_IDENT_FINDINGS        = 'Findings';
 
     private const PROP_MONITOR_INTERVAL = 'MonitorInterval';
+
+    /** So alt darf der Vorlauf höchstens sein, damit „ohne Verbindung seit“ weiterzählt (Sekunden). */
+    private const NO_CONNECTION_MAX_GAP = 86400;
     private const PROP_FABRIC_NAMES     = 'FabricNames';
     private const ATTR_SNAPSHOT         = 'Snapshot';
     private const ATTR_DEVICES          = 'Devices';
@@ -861,7 +864,12 @@ class MatterDiagnose extends IPSModuleStrict
         unset($device);
         $ohneVerbindung = SymconInventory::noConnectionSince(
             $inventory['knownDevices'],
-            ChangeTracker::noConnectionSince($previous),
+            ChangeTracker::noConnectionSince(
+                $previous,
+                $jetzt,
+                // Bei seltenerem Wächterlauf zwei Intervalle, sonst käme der Hinweis nie
+                max(self::NO_CONNECTION_MAX_GAP, 2 * 60 * $this->ReadPropertyInteger(self::PROP_MONITOR_INTERVAL))
+            ),
             $jetzt,
             IPS_GetKernelStartTime()
         );
@@ -2023,9 +2031,9 @@ class MatterDiagnose extends IPSModuleStrict
                 'Behind %sources% is the device that announces these devices on the network, for Thread devices a border router. In this run it answered the question for the individual names, but not the general search. If that stays the same over several runs, check that device and its software. In one installation everything was fine again once a border router with current software had taken over the announcements.',
             ],
             'own_devices_no_connection' => [
-                '%count% paired device(s) announce themselves, but Symcon has no connection',
-                'These devices announce themselves on the network for Symcon: %devices%. In at least two checks, 15 minutes or more apart, the Matter controller still reported no working connection (currently "%states%"), and no fresh values arrived. So Symcon can find the devices, but the connection is not established.',
-                'Open the Matter configurator and read out the device there. In one installation the connection came back after several attempts. In another it came back after the device had been restarted through its web interface.',
+                '%count% paired device(s) announce themselves, but Symcon reports no connection',
+                'These devices announce themselves on the network for Symcon: %devices%. In at least two checks, 15 minutes or more apart, the Matter controller still reported no working connection (currently "%states%"), and no fresh values arrived.',
+                'Open the Matter configurator, click the info icon in the device row and then read out the device. In one installation the connection was back right after that. In another it came back after the device had been restarted through its web interface.',
             ],
             'own_devices_unasked' => [
                 '%count% paired device(s) do not announce themselves, they were not asked for by name',

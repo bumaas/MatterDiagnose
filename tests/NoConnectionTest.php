@@ -57,8 +57,10 @@ assertSame([$strip => $t0], $seit($geraete, [$strip => $t0], $t0 + 3600), 'Zweit
 assertSame([], $seit($mit(['subscription' => 'OK!']), [$strip => $t0], $t0 + 3600), 'Abo OK: vergessen');
 assertSame([], $seit($mit(['subscription' => 'Unbekannt']), [$strip => $t0], $t0 + 3600), 'Knoten ohne Instanz: kein Fall');
 assertSame([$strip => $t0], $seit($mit(['subscription' => 'Nicht gefunden']), [$strip => $t0], $t0 + 3600), '„Nicht gefunden“ trotz Ansage zählt ebenso');
-assertSame([], $seit($mit(['visible' => false]), [$strip => $t0], $t0 + 3600), 'Nicht sichtbar: vergessen, dafür gibt es andere Befunde');
-assertSame([], $seit($mit(['foundByName' => 'fe80::1']), [$strip => $t0], $t0 + 3600), 'Nur auf Nachfrage gefunden: eigener Befund');
+assertSame([], $seit($mit(['visible' => false]), [], $t0), 'Nicht sichtbar: die Zählung beginnt nicht');
+assertSame([$strip => $t0], $seit($mit(['visible' => false]), [$strip => $t0], $t0 + 3600), 'Eine Lücke in der Ansage beendet eine laufende Zählung nicht');
+assertSame([$strip => $t0], $seit($mit(['foundByName' => 'fe80::1']), [], $t0), 'Nur auf Nachfrage gefunden und „Verbinde...“: zählt, denn own_devices_found_by_name kommt dann nicht');
+assertSame([], $seit($mit(['foundByName' => 'fe80::1', 'subscription' => 'Nicht gefunden']), [], $t0), 'Nur auf Nachfrage gefunden und „Nicht gefunden“: eigener Befund');
 assertSame([], $seit($mit(['freshData' => true]), [$strip => $t0], $t0 + 3600), 'Frische Daten: die Verbindung steht');
 assertSame([], $seit($mit(['sleepy' => true]), [$strip => $t0], $t0 + 3600), 'Ein schlafendes Gerät darf auf sich warten lassen');
 assertSame([], $seit($mit(['sleepy' => null]), [$strip => $t0], $t0 + 3600), 'Ohne Schlafangabe kein Urteil');
@@ -96,6 +98,9 @@ assertTrue(str_contains((string)($befund['params']['devices'] ?? ''), 'Shelly Po
 assertSame(['Shelly Power Strip Gen4 (Id 7)'], $befund['devices'] ?? null, 'Kurzform für die Momentaufnahme');
 assertTrue(str_contains((string)($zweiter['own_devices_unsubscribed']['params']['devices'] ?? ''), '(Id 8)'), 'Die ausgeschaltete Leiste behält ihren eigenen Befund');
 
+$beide = $befunde($mit(['noConnection' => true, 'foundByName' => '172.18.24.197', 'subscription' => 'Nicht gefunden']));
+assertTrue(isset($beide['own_devices_found_by_name']) && !isset($beide['own_devices_no_connection']), 'Ein Gerät steht nicht in beiden Hinweisen');
+
 $alleSichtbar = array_values(array_filter($mit(['noConnection' => true]), static fn(array $d): bool => $d['visible']));
 assertTrue(!isset($befunde($alleSichtbar)['own_devices_visible']), 'Kein „Alle gekoppelten Geräte melden sich“ daneben');
 
@@ -114,3 +119,69 @@ if ($merkt) {
     $stumm  = ChangeTracker::snapshot($geraete, [], [['severity' => 'blocker', 'id' => 'mdns_silent', 'params' => []]], $t0 + 3600, []);
     assertSame([$strip => $t0], ChangeTracker::noConnectionSince(ChangeTracker::carryOver($alt, $stumm)), 'Ein stummer Lauf vergisst nichts');
 }
+
+// --- Mehrere Läufe hintereinander (build 112, Code-Review 27.12.2026) ---
+// Build 111 meldete nach jedem Neustart von Symcon „Behoben“ und einen Lauf später wieder
+// „Neuer Befund“, während die Leiste durchgehend auf „Verbinde...“ stand. Gerät, Ansage und
+// Abo sind die des Mitschnitts, die Abfolge der Läufe ist angenommen.
+$liest = (new ReflectionMethod(ChangeTracker::class, 'noConnectionSince'))->getNumberOfParameters() >= 3
+    ? static fn(?array $alt, int $jetzt): array => ChangeTracker::noConnectionSince($alt, $jetzt, 86400)
+    : static fn(?array $alt, int $jetzt): array => ChangeTracker::noConnectionSince($alt);
+$kette = static function (array $laeufe) use ($ansagen, $symcon, $fabric, $befunde, $liest, $t0): array {
+    $alt      = null;
+    $ergebnis = [];
+    foreach ($laeufe as [$stunde, $opt]) {
+        $jetzt = $t0 + (int)($stunde * 3600);
+        $start = isset($opt['start']) ? $t0 + (int)($opt['start'] * 3600) : 0;
+        $sagt  = ($opt['weg'] ?? false) ? array_values(array_filter($ansagen, static fn(array $a): bool => !str_ends_with($a['instance'], '0000000000000007._matter._tcp.local'))) : $ansagen;
+        $known = SymconInventory::matchDevices($symcon, $sagt, $fabric)['devices'];
+        foreach ($known as &$d) {
+            $d['sleepy'] = false;
+            if ($d['nodeId'] === 7) {
+                $d = array_intersect_key($opt, ['subscription' => 1, 'foundByName' => 1, 'nameAsked' => 1, 'freshData' => 1]) + $d;
+            }
+        }
+        unset($d);
+        $seit = SymconInventory::noConnectionSince($known, $liest($alt, $jetzt), $jetzt, $start);
+        foreach ($known as &$d) {
+            $d['noConnection'] = SymconInventory::connectionStuck($seit[SymconInventory::deviceKey($d)] ?? null, $jetzt);
+        }
+        unset($d);
+        $funde    = array_map(static fn(array $f): array => $f + ['title' => $f['id']], array_values($befunde($known)));
+        $aufnahme = ChangeTracker::carryOver($alt, ChangeTracker::snapshot($known, [], $funde, $jetzt, $seit));
+        $ergebnis[] = [
+            'bericht'  => in_array('own_devices_no_connection', array_column($funde, 'id'), true),
+            'meldung'  => array_values(array_map(
+                static fn(array $c): string => $c['id'],
+                array_filter(ChangeTracker::diff($alt, $aufnahme), static fn(array $c): bool => ($c['params']['finding'] ?? '') === 'own_devices_no_connection')
+            )),
+        ];
+        $alt = json_decode(json_encode($aufnahme, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    return $ergebnis;
+};
+$meldungen = static fn(array $laeufe): array => array_column($kette($laeufe), 'meldung');
+$bericht   = static fn(array $laeufe): array => array_column($kette($laeufe), 'bericht');
+
+$neustart = [[0, []], [1, []], [2, ['start' => 1.9]], [3, ['start' => 1.9]], [4, ['start' => 1.9, 'subscription' => 'OK!']]];
+assertSame([[], ['finding_new'], [], [], ['finding_resolved']], $meldungen($neustart), 'Neustart von Symcon: „Behoben“ erst, wenn das Abo steht');
+assertSame([false, true, false, true, false], $bericht($neustart), 'Neustart von Symcon: der Bericht wartet wieder 15 Minuten');
+
+$luecke = [[0, []], [1, []], [2, ['weg' => true]], [3, []], [4, []]];
+assertSame([[], ['finding_new'], [], [], []], $meldungen($luecke), 'Eine Ansage-Lücke: weder „Behoben“ noch ein zweites „Neuer Befund“');
+assertSame([false, true, false, true, true], $bericht($luecke), 'Eine Ansage-Lücke: im Lauf danach steht der Hinweis wieder da');
+
+assertSame([[], ['finding_new'], [], [], []], $meldungen([[0, []], [1, []], [2, ['weg' => true, 'nameAsked' => false]], [3, []], [4, []]]), 'Lücke ohne Namensfrage: ebenso');
+assertSame([[], ['finding_new'], [], [], []], $meldungen([[0, []], [1, []], [2, ['foundByName' => '172.18.24.197', 'subscription' => 'Nicht gefunden']], [3, []], [4, []]]), 'Ein Lauf nur auf Nachfrage gefunden: ebenso');
+assertSame([[], ['finding_new'], ['finding_resolved']], $meldungen([[0, []], [1, []], [2, ['freshData' => true]]]), 'Frische Werte: behoben');
+assertSame([false, true], $bericht([[0, ['foundByName' => '172.18.24.197']], [1, ['foundByName' => '172.18.24.197']]]), 'Dauerhaft „Verbinde...“ und nur auf Nachfrage gefunden: Hinweis');
+
+// Zwei Handläufe mit 30 Tagen Abstand sagen nichts über die Zeit dazwischen
+assertSame([false, false, true], $bericht([[0, []], [720, []], [721, []]]), 'Vorlauf zu alt: die Zählung beginnt neu');
+assertSame([[], ['finding_new'], []], $meldungen([[0, []], [1, []], [720, []]]), 'Vorlauf zu alt: aber kein „Behoben“, solange das Abo hängt');
+
+// Der Schlusssatz von build 111 („Symcon kann die Geräte also finden“) war nicht gedeckt:
+// Slummis Controller-Debug vom 27.12.2026 zeigt Error::NotFound.
+$modul = (string)file_get_contents(__DIR__ . '/../MatterDiagnose/module.php');
+assertTrue(!str_contains($modul, 'So Symcon can find the devices'), 'Der Text behauptet nicht, dass Symcon das Gerät findet');

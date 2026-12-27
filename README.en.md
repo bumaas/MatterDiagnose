@@ -228,11 +228,13 @@ they reach the report, the changes or the findings.
   be matched. For Thread devices that is a border router which did not answer
   the general search in that run. It only needs checking if that stays the same
   over several runs.
-- If a device announces itself on the network and Symcon still gets no connection
+- If a device announces itself on the network and Symcon still reports no connection
   (in the Matter configurator, for example, it stays on "Connecting..."), the report
   says so as a notice. It only appears once two runs at least 15 minutes apart found
   the same state and no fresh values arrived. After a restart of Symcon the time
-  starts again. Devices that sleep are left out.
+  starts again, and also when the last run was more than a day ago. Devices that
+  sleep are left out, and so are those where this is not known. The notice only
+  counts as resolved once the connection is up or values arrive again.
 - If a run has no time left to ask for a missing device by name, the report says
   so as a notice and passes no verdict on the device. A second run asks the
   question. If the device was already missing in the run before, the notice

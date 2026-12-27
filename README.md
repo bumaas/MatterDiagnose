@@ -233,11 +233,13 @@ in Bericht, Änderungen oder Befunde gelangen.
   sich zuordnen lässt. Dahinter steht bei Thread-Geräten ein Border Router, der die
   allgemeine Suche in diesem Lauf nicht beantwortet hat. Zu prüfen ist er erst,
   wenn das über mehrere Läufe so bleibt.
-- Meldet sich ein Gerät im Netz, und Symcon bekommt trotzdem keine Verbindung (im
+- Meldet sich ein Gerät im Netz, und Symcon meldet trotzdem keine Verbindung (im
   Matter Konfigurator etwa dauerhaft „Verbinde…“), steht das als Hinweis im Bericht.
   Er kommt erst, wenn der Zustand bei zwei Läufen im Abstand von mindestens 15 Minuten
   derselbe war und keine frischen Werte ankamen. Nach einem Neustart von Symcon zählt
-  die Zeit neu. Geräte, die schlafen, sind ausgenommen.
+  die Zeit neu, ebenso wenn der letzte Lauf länger als einen Tag zurückliegt. Geräte,
+  die schlafen, sind ausgenommen, auch solche, bei denen das nicht bekannt ist. Als
+  behoben gilt der Hinweis erst, wenn die Verbindung steht oder wieder Werte kommen.
 - Hat ein Lauf keine Zeit mehr, nach einem vermissten Gerät beim Namen zu fragen,
   nennt der Bericht das als Hinweis und urteilt nicht über das Gerät. Ein zweiter
   Lauf holt die Frage nach. War das Gerät schon im Lauf davor vermisst, steht der

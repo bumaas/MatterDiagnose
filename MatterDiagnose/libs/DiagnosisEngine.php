@@ -778,11 +778,10 @@ class DiagnosisEngine
                         $names['byName'][] = self::plainLabel($device);
                         $byNameStates[]    = $subscription;
                         $byNameSources[]   = $source;
-                    }
-                    // Sichtbar, aber über mehrere Läufe ohne Verbindung (build 111, Slummi:
-                    // Power Strip seit Tagen auf „Verbinde...“, Bericht grün). Seit wann,
-                    // weiß die Momentaufnahme (SymconInventory::noConnectionSince).
-                    if (($device['noConnection'] ?? false) === true) {
+                    } elseif (($device['noConnection'] ?? false) === true) {
+                        // Sichtbar, aber über mehrere Läufe ohne Verbindung (build 111, Slummi:
+                        // Power Strip seit Tagen auf „Verbinde...“, Bericht grün). Seit wann,
+                        // weiß die Momentaufnahme (SymconInventory::noConnectionSince).
                         $noConnection[]          = self::deviceLabel($device);
                         $names['noConnection'][] = self::plainLabel($device);
                         $noConnectionStates[]    = (string)$subscription;

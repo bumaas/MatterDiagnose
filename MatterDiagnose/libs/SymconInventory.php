@@ -533,8 +533,10 @@ class SymconInventory
      * Zeitpunkt des Vorlaufs bleibt, solange der Zustand anhält; sonst fällt der Eintrag weg.
      *
      * Nicht dabei sind Geräte mit frischen Daten, schlafende und solche ohne Schlafangabe
-     * (sie dürfen auf sich warten lassen) und nur auf Nachfrage gefundene (eigener Befund).
-     * Ein Neustart von Symcon beginnt die Zählung neu.
+     * (sie dürfen auf sich warten lassen). Beginnen kann die Zählung nur bei einem sichtbaren
+     * Gerät, das nicht schon in own_devices_found_by_name steht. Läuft sie, übersteht sie
+     * eine Lücke in der Ansage (build 112): Das Abo hängt ja weiter. Ein Neustart von Symcon
+     * stellt den Zeitpunkt auf jetzt, der Eintrag selbst bleibt.
      *
      * @param array<int, array<string, mixed>> $devices
      * @param array<string, int> $remembered deviceKey => Zeitpunkt aus dem Vorlauf
@@ -544,14 +546,17 @@ class SymconInventory
     {
         $since = [];
         foreach ($devices as $device) {
-            if (($device['visible'] ?? false) !== true
-                || ($device['sleepy'] ?? null) !== false
+            $state = self::subscriptionState($device['subscription'] ?? null);
+            if (($device['sleepy'] ?? null) !== false
                 || ($device['freshData'] ?? false) === true
-                || trim((string)($device['foundByName'] ?? '')) !== ''
-                || !in_array(self::subscriptionState($device['subscription'] ?? null), ['pending', 'failed'], true)) {
+                || !in_array($state, ['pending', 'failed'], true)) {
                 continue;
             }
-            $key         = self::deviceKey($device);
+            $key       = self::deviceKey($device);
+            $ownNotice = $state === 'failed' && trim((string)($device['foundByName'] ?? '')) !== '';
+            if (!isset($remembered[$key]) && (($device['visible'] ?? false) !== true || $ownNotice)) {
+                continue;
+            }
             $earlier     = $remembered[$key] ?? $now;
             $since[$key] = $earlier > $now || $earlier < $kernelStart ? $now : $earlier;
         }
