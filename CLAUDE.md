@@ -92,7 +92,7 @@ library.json, PHP-Syntax, JSON-Gültigkeit, Tests, `check_locale.php`, Stil und 
 einem Durchgang. Beim Entwickeln einzeln:
 
 ```bash
-C:/php/php tests/run_tests.php           # alle Unit-Tests, je Datei ein Prozess (Stand 12.12.2026: 2344 Prüfungen)
+C:/php/php tests/run_tests.php           # alle Unit-Tests, je Datei ein Prozess (Stand 27.12.2026: 2377 Prüfungen)
 C:/php/php tests/DiagnosisEngineTest.php # eine Testdatei allein — so ruft die CI jede auf
 C:/php/php tests/check_locale.php        # Übersetzungs-Vollständigkeit
 C:/php/php tests/check_presentations.php # Darstellungsparameter
@@ -328,6 +328,19 @@ Loerdys Dump (66 KB) hat in einem Durchgang zwei Fehldiagnosen aufgedeckt.
   Befund nennt die Zeit zu Unrecht als Grund). Ein Debug lief nicht. Seither schreibt das
   Modul beide Fälle ins Meldungslog („Nachfrage beim Namen ausgefallen“ bzw.
   „fehlgeschlagen“); nach dem nächsten Vorfall dort nachsehen.
+
+- **Sichtbar heißt nicht verbunden** (build 111, Slummi t/142087/1235, Dump per PN t/145357):
+  Sein Shelly Power Strip Gen4 sagte sich vollständig für Symcon an, das Abo stand seit
+  Tagen auf „Verbinde...“, und der Bericht erwähnte ihn nicht. Bei sichtbaren Geräten zählte
+  die Abo-Spalte nur mit `foundByName`, und `pending` galt immer als Übergang. Ein Lauf allein
+  kann beides nicht trennen, deshalb führt die Momentaufnahme `noConnection`
+  (`SymconInventory::deviceKey` => seit wann) und `own_devices_no_connection` kommt als Hinweis
+  ab 15 Minuten (`NO_CONNECTION_SECONDS`). Die Zählung beginnt neu, wenn das Gerät
+  verschwindet, Werte liefert oder Symcon neu startet (`IPS_GetKernelStartTime`). Schlafende
+  Geräte und solche ohne Schlafangabe bleiben außen vor. Das Feld ist neu, `VERSION` blieb 2:
+  Ein alter Stand ohne das Feld heißt nur „noch nichts gemerkt“. Warum die Verbindung hängt,
+  ist offen (Debug des Matter Controllers erbeten). Fixture `debug/slummi_2026-12-27.txt`,
+  Test `NoConnectionTest` (vor dem Fix 23 rote Prüfungen, danach 33 grün).
 
 ### Thread-Netz und Routen
 

@@ -846,6 +846,37 @@ class MatterDiagnose extends IPSModuleStrict
             $this->debug('Im Netz, aber ohne Matter-Ansage', $lebend);
         }
 
+        // Sichtbar, aber ohne Verbindung: Ob das ein Übergang ist, zeigt erst der Abstand zum
+        // Lauf, in dem es zum ersten Mal auffiel (build 111, Slummi t/142087/1235).
+        $jetzt = time();
+        foreach ($inventory['knownDevices'] as &$device) {
+            $device['freshData'] = SymconInventory::freshData(
+                max(array_map(
+                    fn($id): int => $this->lastUpdate((int)$id),
+                    [$device['instanceId'] ?? 0, ...array_values((array)($device['endpointInstances'] ?? []))]
+                )),
+                $jetzt
+            );
+        }
+        unset($device);
+        $ohneVerbindung = SymconInventory::noConnectionSince(
+            $inventory['knownDevices'],
+            ChangeTracker::noConnectionSince($previous),
+            $jetzt,
+            IPS_GetKernelStartTime()
+        );
+        foreach ($inventory['knownDevices'] as &$device) {
+            $device['noConnection'] = SymconInventory::connectionStuck($ohneVerbindung[SymconInventory::deviceKey($device)] ?? null, $jetzt);
+        }
+        unset($device);
+        if ($ohneVerbindung !== []) {
+            $this->debug('Sichtbar, aber ohne Verbindung', array_map(
+                static fn($key, int $since): string => sprintf('%s: seit %d min', $key, intdiv($jetzt - $since, 60)),
+                array_keys($ohneVerbindung),
+                $ohneVerbindung
+            ));
+        }
+
         $this->debugSurvey($survey);
         $this->debug('Symcon Geräte', array_map(
             static fn(array $device): string => sprintf(
@@ -1014,7 +1045,7 @@ class MatterDiagnose extends IPSModuleStrict
         // sonst meldete ein einzelner Aussetzer alles als behoben und danach als neu.
         $snapshot = ChangeTracker::carryOver(
             $previous,
-            ChangeTracker::snapshot($inventory['knownDevices'], $borderRouterNames, $titledFindings, time())
+            ChangeTracker::snapshot($inventory['knownDevices'], $borderRouterNames, $titledFindings, time(), $ohneVerbindung)
         );
         $changes  = ChangeTracker::diff($previous, $snapshot);
         $this->WriteAttributeString(self::ATTR_SNAPSHOT, json_encode($snapshot, JSON_THROW_ON_ERROR));
@@ -1990,6 +2021,11 @@ class MatterDiagnose extends IPSModuleStrict
                 '%count% paired device(s) are only announced when asked for by name',
                 'These devices did not show up in the search for Matter devices on the network. An announcement only came once the diagnosis asked for each of them by name: %devices%. The answer came from %sources%. The Matter controller reports their connection as "%states%". In one installation values kept coming in over the existing connections while the Matter configurator listed every device as not found.',
                 'Behind %sources% is the device that announces these devices on the network, for Thread devices a border router. In this run it answered the question for the individual names, but not the general search. If that stays the same over several runs, check that device and its software. In one installation everything was fine again once a border router with current software had taken over the announcements.',
+            ],
+            'own_devices_no_connection' => [
+                '%count% paired device(s) announce themselves, but Symcon has no connection',
+                'These devices announce themselves on the network for Symcon: %devices%. In at least two checks, 15 minutes or more apart, the Matter controller still reported no working connection (currently "%states%"), and no fresh values arrived. So Symcon can find the devices, but the connection is not established.',
+                'Open the Matter configurator and read out the device there. In one installation the connection came back after several attempts. In another it came back after the device had been restarted through its web interface.',
             ],
             'own_devices_unasked' => [
                 '%count% paired device(s) do not announce themselves, they were not asked for by name',

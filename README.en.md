@@ -213,7 +213,7 @@ they reach the report, the changes or the findings.
   without such evidence still does not count as a Thread network.
 
 **Do my paired devices get through?**
-<!-- findings: no_matter_controller no_own_devices fabric_unknown own_devices_visible own_devices_missing own_devices_missing_battery own_devices_silent_for_symcon own_devices_found_by_name own_devices_unasked own_devices_unsubscribed own_devices_unsubscribed_ping own_devices_announce_missing own_devices_visible_data own_devices_ambiguous device_fabrics_full -->
+<!-- findings: no_matter_controller no_own_devices fabric_unknown own_devices_visible own_devices_missing own_devices_missing_battery own_devices_silent_for_symcon own_devices_found_by_name own_devices_no_connection own_devices_unasked own_devices_unsubscribed own_devices_unsubscribed_ping own_devices_announce_missing own_devices_visible_data own_devices_ambiguous device_fabrics_full -->
 - If a device does announce itself on the network, but only for other systems
   (Apple Home, Home Assistant) and not for Symcon, the report says so. The device
   is alive, only the pairing with Symcon is stuck.
@@ -228,6 +228,11 @@ they reach the report, the changes or the findings.
   be matched. For Thread devices that is a border router which did not answer
   the general search in that run. It only needs checking if that stays the same
   over several runs.
+- If a device announces itself on the network and Symcon still gets no connection
+  (in the Matter configurator, for example, it stays on "Connecting..."), the report
+  says so as a notice. It only appears once two runs at least 15 minutes apart found
+  the same state and no fresh values arrived. After a restart of Symcon the time
+  starts again. Devices that sleep are left out.
 - If a run has no time left to ask for a missing device by name, the report says
   so as a notice and passes no verdict on the device. A second run asks the
   question. If the device was already missing in the run before, the notice

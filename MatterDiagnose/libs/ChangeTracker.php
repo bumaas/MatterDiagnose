@@ -98,9 +98,10 @@ class ChangeTracker
      * Eintrag, und das Auftauchen der zweiten bliebe ungemeldet.
      *
      * @param array<int, array{severity: string, id: string, params: array<string, string>, subject?: string}> $findings
+     * @param array<string, int> $noConnection sichtbare Geräte ohne Verbindung, seit wann (build 111)
      * @return array{version: int, time: int, devices: array<int, array{nodeId: int, name: string, visible: bool}>, borderRouters: array<int, string>, findings: array<string, string>, findingTitles: array<string, string>}
      */
-    public static function snapshot(array $devices, array $borderRouters, array $findings, int $time): array
+    public static function snapshot(array $devices, array $borderRouters, array $findings, int $time, array $noConnection = []): array
     {
         // „sleepy" wandert mit in die Momentaufnahme, weil ein vermisstes Gerät nichts
         // mehr annonciert: Ob es auf Batterie läuft, weiß nur der Lauf, in dem es sich
@@ -157,6 +158,7 @@ class ChangeTracker
             'findings'       => $severities,
             'findingTitles'  => $titles,
             'findingDevices' => $deviceLists,
+            'noConnection'   => $noConnection,
         ];
     }
 
@@ -586,6 +588,16 @@ class ChangeTracker
         }
 
         return $result;
+    }
+
+    /**
+     * Seit wann sichtbare Geräte ohne Verbindung sind, aus dem Vorlauf (build 111).
+     *
+     * @return array<string, int> SymconInventory::deviceKey => Zeitpunkt
+     */
+    public static function noConnectionSince(?array $snapshot): array
+    {
+        return array_map('intval', (array)($snapshot['noConnection'] ?? []));
     }
 
     /**

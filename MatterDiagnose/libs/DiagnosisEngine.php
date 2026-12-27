@@ -758,9 +758,11 @@ class DiagnosisEngine
             $byName         = [];
             $byNameStates   = [];
             $byNameSources  = [];
+            $noConnection       = [];
+            $noConnectionStates = [];
             // Dieselben Geräte schlicht als „Name (Id n)" — ohne Altersangabe und 🔋, für
             // die Änderungsmeldung (build 62).
-            $names = ['missing' => [], 'announce' => [], 'silent' => [], 'unsubscribed' => [], 'ping' => [], 'data' => [], 'byName' => [], 'unasked' => []];
+            $names = ['missing' => [], 'announce' => [], 'silent' => [], 'unsubscribed' => [], 'ping' => [], 'data' => [], 'byName' => [], 'unasked' => [], 'noConnection' => []];
             foreach ($known as $device) {
                 $subscription = $device['subscription'] ?? null;
                 if (($device['visible'] ?? false) === true) {
@@ -776,6 +778,14 @@ class DiagnosisEngine
                         $names['byName'][] = self::plainLabel($device);
                         $byNameStates[]    = $subscription;
                         $byNameSources[]   = $source;
+                    }
+                    // Sichtbar, aber über mehrere Läufe ohne Verbindung (build 111, Slummi:
+                    // Power Strip seit Tagen auf „Verbinde...“, Bericht grün). Seit wann,
+                    // weiß die Momentaufnahme (SymconInventory::noConnectionSince).
+                    if (($device['noConnection'] ?? false) === true) {
+                        $noConnection[]          = self::deviceLabel($device);
+                        $names['noConnection'][] = self::plainLabel($device);
+                        $noConnectionStates[]    = (string)$subscription;
                     }
                     continue;
                 }
@@ -883,6 +893,13 @@ class DiagnosisEngine
                     )))),
                 ]) + ['devices' => $names['byName']];
             }
+            if ($noConnection !== []) {
+                $findings[] = self::finding(self::SEVERITY_NOTICE, 'own_devices_no_connection', [
+                    'count'   => (string)count($noConnection),
+                    'devices' => implode(', ', $noConnection),
+                    'states'  => implode(', ', array_unique($noConnectionStates)),
+                ]) + ['devices' => $names['noConnection']];
+            }
             if ($silent !== []) {
                 $findings[] = self::finding(self::SEVERITY_NOTICE, 'own_devices_silent_for_symcon', [
                     'count'   => (string)count($silent),
@@ -914,7 +931,7 @@ class DiagnosisEngine
                     'count'   => (string)count($dataOnly),
                     'devices' => implode(', ', $dataOnly),
                 ]) + ['devices' => $names['data']];
-            } elseif ($missing === [] && $silent === [] && $unsubscribed === [] && $announceMissing === [] && $pingOnly === [] && $byName === [] && $unasked === []) {
+            } elseif ($missing === [] && $silent === [] && $unsubscribed === [] && $announceMissing === [] && $pingOnly === [] && $byName === [] && $unasked === [] && $noConnection === []) {
                 $findings[] = self::finding(self::SEVERITY_OK, 'own_devices_visible', [
                     'total' => (string)count($known),
                 ]);

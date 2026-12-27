@@ -30,6 +30,13 @@ class SymconInventory
      */
     public const FRESH_DATA_SECONDS = 900;
 
+    /**
+     * So lange muss ein sichtbares Gerät ohne Verbindung sein, bevor es ein Befund ist
+     * (build 111). Nach einem Neustart von Symcon stehen die Abos für Minuten auf
+     * „Verbinde...“.
+     */
+    public const NO_CONNECTION_SECONDS = 900;
+
     /** Zulässiger Vorlauf eines Zeitstempels gegenüber der eigenen Uhr */
     private const FRESH_DATA_SKEW = 60;
 
@@ -518,6 +525,44 @@ class SymconInventory
         }
 
         return 'failed';
+    }
+
+    /**
+     * Seit wann ist ein Gerät im Netz sichtbar, ohne dass Symcon eine Verbindung hat
+     * (build 111, Slummi t/142087/1235: Power Strip seit Tagen auf „Verbinde...“)? Der
+     * Zeitpunkt des Vorlaufs bleibt, solange der Zustand anhält; sonst fällt der Eintrag weg.
+     *
+     * Nicht dabei sind Geräte mit frischen Daten, schlafende und solche ohne Schlafangabe
+     * (sie dürfen auf sich warten lassen) und nur auf Nachfrage gefundene (eigener Befund).
+     * Ein Neustart von Symcon beginnt die Zählung neu.
+     *
+     * @param array<int, array<string, mixed>> $devices
+     * @param array<string, int> $remembered deviceKey => Zeitpunkt aus dem Vorlauf
+     * @return array<string, int> deviceKey => Zeitpunkt
+     */
+    public static function noConnectionSince(array $devices, array $remembered, int $now, int $kernelStart): array
+    {
+        $since = [];
+        foreach ($devices as $device) {
+            if (($device['visible'] ?? false) !== true
+                || ($device['sleepy'] ?? null) !== false
+                || ($device['freshData'] ?? false) === true
+                || trim((string)($device['foundByName'] ?? '')) !== ''
+                || !in_array(self::subscriptionState($device['subscription'] ?? null), ['pending', 'failed'], true)) {
+                continue;
+            }
+            $key         = self::deviceKey($device);
+            $earlier     = $remembered[$key] ?? $now;
+            $since[$key] = $earlier > $now || $earlier < $kernelStart ? $now : $earlier;
+        }
+
+        return $since;
+    }
+
+    /** Hält der Zustand lange genug an, um kein Übergang mehr zu sein? */
+    public static function connectionStuck(?int $since, int $now): bool
+    {
+        return $since !== null && $now - $since >= self::NO_CONNECTION_SECONDS;
     }
 
     /**
